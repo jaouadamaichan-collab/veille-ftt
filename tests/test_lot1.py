@@ -346,3 +346,11 @@ def test_changer_thematique_archive_sans_supprimer():
     nouvelles = db.t("hypotheses").select("*").eq("statut", "proposee").execute().data
     assert {n["id"] for n in nouvelles} >= {"H4-A", "H5-A", "H6-A"}
     assert db.t("sources").select("*").eq("id", "carbon_brief").execute().data[0]["actif"] is not False
+    # Le journal n'écrit que des colonnes qui existent dans la vraie table `runs` (sql/schema.sql)
+    import re
+    from pathlib import Path
+    schema = Path(__file__).resolve().parent.parent.joinpath("sql", "schema.sql").read_text(encoding="utf-8")
+    bloc = schema.split("create table if not exists runs (", 1)[1].split(");", 1)[0]
+    colonnes = set(re.findall(r"^\s+([a-z_]+)\s", bloc, re.M))
+    for r in db.t("runs").select("*").execute().data:
+        assert set(r) <= colonnes, set(r) - colonnes
