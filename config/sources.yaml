@@ -5,14 +5,17 @@
 # - verifie: false tant que `python -m veille.check_sources` n'a pas confirmé que le flux répond.
 #   Les flux en échec sont désactivés automatiquement après 5 échecs consécutifs (voir collect.py).
 #
-# Les institutions (OMI, Commission, Parlement, EUR-Lex) publient peu ou pas de RSS exploitables :
-# elles sont couvertes par des requêtes Serper ciblées sur leur domaine.
+# Thématique : décarbonation des réseaux de distribution de gaz (8 décembre 2026).
+# Les sources maritimes ne figurent plus ici : `python -m veille.seed --changer-thematique` les désactive
+# (elles restent en base, avec leur historique).
+#
+# Régulateurs et ministères publient peu de RSS exploitables : ils sont couverts par des requêtes Serper
+# ciblées sur leur domaine. Les flux RSS ci-dessous sont à contrôler (action « sante-sources »)
+# avant de passer `verifie` à true.
 
 sources:
 
   # ─────────────── Requêtes pilotées par les indicateurs (une par indicateur, en rotation) ───────────────
-  # Pas de requête propre : elles portent les résultats des requêtes définies dans hypotheses_initiales.yaml.
-  # L'échiquier réel de chaque signal est déterminé au tri.
   - id: serper_indicateurs
     nom: Serper — requêtes des indicateurs
     type: serper
@@ -21,139 +24,197 @@ sources:
     fiabilite: a_confirmer
     verifie: true
 
-  # ─────────────── Concurrentiel : presse spécialisée & acteurs ───────────────
-  - id: gcaptain
-    nom: gCaptain
+  # ─────────────── Concurrentiel : presse spécialisée ───────────────
+  - id: utility_dive
+    nom: Utility Dive
     type: rss
-    url: https://gcaptain.com/feed/
+    url: https://www.utilitydive.com/feeds/news/
     echiquier: concurrentiel
     langue: en
     fiabilite: fiable
-    verifie: true
-  - id: splash247
-    nom: Splash247
+    verifie: false
+  - id: bioenergy_international
+    nom: Bioenergy International
     type: rss
-    url: https://splash247.com/feed/
+    url: https://bioenergyinternational.com/feed/
     echiquier: concurrentiel
     langue: en
     fiabilite: fiable
-    verifie: true
-  - id: offshore_energy
-    nom: Offshore Energy
-    type: rss
-    url: https://www.offshore-energy.biz/feed/
-    echiquier: concurrentiel
-    langue: en
-    fiabilite: fiable
-    verifie: true
-  - id: manifold_times
-    nom: Manifold Times (soutage)
-    type: rss
-    url: https://www.manifoldtimes.com/feed/
-    echiquier: concurrentiel
-    langue: en
-    fiabilite: fiable
-    verifie: true
-  - id: safety4sea
-    nom: SAFETY4SEA
-    type: serper   # flux RSS inaccessible (contrôle du 09/11/2026) → recherche ciblée sur le site
-    requete: site:safety4sea.com decarbonization OR FuelEU OR ETS OR alternative fuel
-    echiquier: concurrentiel
-    langue: en
-    fiabilite: fiable
-    verifie: true
-  - id: hellenic_shipping
-    nom: Hellenic Shipping News
-    type: rss
-    url: https://www.hellenicshippingnews.com/feed/
-    echiquier: concurrentiel
-    langue: en
-    fiabilite: a_confirmer   # agrégateur : reprend beaucoup de contenus tiers
-    verifie: true
-  - id: maritime_executive
-    nom: The Maritime Executive
-    type: rss
-    url: https://maritime-executive.com/articles.rss
-    echiquier: concurrentiel
-    langue: en
-    fiabilite: fiable
-    verifie: true
-  - id: marinelink
-    nom: MarineLink
-    type: rss
-    url: https://www.marinelink.com/news/rss
-    echiquier: concurrentiel
-    langue: en
-    fiabilite: fiable
-    verifie: true
-  - id: meretmarine
-    nom: Mer et Marine
-    type: serper   # flux RSS inaccessible (contrôle du 09/11/2026) → recherche ciblée sur le site
-    requete: site:meretmarine.com décarbonation OR GNL OR méthanol OR carburant OR émissions
-    echiquier: concurrentiel
-    langue: fr
-    fiabilite: fiable
-    verifie: true
-  - id: jmm
-    nom: Journal de la Marine Marchande
-    type: serper   # flux RSS inaccessible (contrôle du 09/11/2026) → recherche ciblée sur le site
-    requete: site:journalmarinemarchande.eu décarbonation OR carburant OR FuelEU OR ETS OR émissions
-    echiquier: concurrentiel
-    langue: fr
-    fiabilite: fiable
-    verifie: true
-  - id: serper_armateurs
-    nom: Serper — armateurs & carburants
+    verifie: false
+  - id: gasworld
+    nom: gasworld
     type: serper
-    requete: shipping line alternative fuel order OR offtake OR bunkering
+    requete: site:gasworld.com biomethane OR "hydrogen blending" OR "gas network" OR "gas grid"
+    echiquier: concurrentiel
+    langue: en
+    fiabilite: fiable
+    verifie: true
+  - id: h2_view
+    nom: H2 View
+    type: serper
+    requete: site:h2-view.com blending OR "gas grid" OR "gas network" OR "city gas"
+    echiquier: concurrentiel
+    langue: en
+    fiabilite: fiable
+    verifie: true
+  - id: clean_energy_wire
+    nom: Clean Energy Wire
+    type: serper
+    requete: site:cleanenergywire.org gas grid OR "gas network" OR heating OR biomethane
+    echiquier: concurrentiel
+    langue: en
+    fiabilite: fiable
+    verifie: true
+  - id: canary_media
+    nom: Canary Media
+    type: serper
+    requete: site:canarymedia.com "gas utility" OR "future of gas" OR "gas ban" OR "thermal energy network"
+    echiquier: concurrentiel
+    langue: en
+    fiabilite: fiable
+    verifie: true
+  - id: spglobal_gaz
+    nom: S&P Global (gaz, utilities)
+    type: serper
+    requete: site:spglobal.com "gas utility" OR "gas utilities" decarbonization OR RNG OR "gas ban" OR electrification
+    echiquier: concurrentiel
+    langue: en
+    fiabilite: fiable
+    verifie: true
+
+  # ─────────────── Concurrentiel : acteurs par région ───────────────
+  - id: serper_grd_europe
+    nom: Serper — GRD européens
+    type: serper
+    requete: (GRDF OR Italgas OR Cadent OR SGN OR Thüga OR "Netze BW" OR Enexis OR Fluvius OR Nedgia) hydrogen OR biomethane OR decommissioning
     echiquier: concurrentiel
     langue: en
     fiabilite: a_confirmer
     verifie: true
+  - id: serper_utilities_na
+    nom: Serper — utilities nord-américaines
+    type: serper
+    requete: (SoCalGas OR "National Grid" OR Eversource OR "Enbridge Gas" OR FortisBC OR Énergir OR "NW Natural" OR "Con Edison") gas decarbonization OR electrification OR RNG OR hydrogen
+    echiquier: concurrentiel
+    langue: en
+    fiabilite: a_confirmer
+    verifie: true
+  - id: serper_asie
+    nom: Serper — distributeurs asiatiques
+    type: serper
+    requete: ("Tokyo Gas" OR "Osaka Gas" OR "Toho Gas" OR "ENN Energy" OR Towngas OR "China Gas" OR KOGAS) e-methane OR "hydrogen blending" OR biomethane
+    echiquier: concurrentiel
+    langue: en
+    fiabilite: a_confirmer
+    verifie: true
+  - id: serper_associations
+    nom: Serper — associations professionnelles
+    type: serper
+    requete: (Eurogas OR GD4S OR "European Biogas Association" OR "American Gas Association" OR "Japan Gas Association" OR "H2vorOrt") distribution OR biomethane OR hydrogen
+    echiquier: concurrentiel
+    langue: en
+    fiabilite: a_confirmer
+    verifie: true
+  - id: serper_france
+    nom: Serper — réseaux de gaz en France
+    type: serper
+    requete: (GRDF OR "réseau de gaz" OR "gaz vert") biométhane OR décarbonation OR déclassement OR hydrogène
+    echiquier: concurrentiel
+    langue: fr
+    fiabilite: a_confirmer
+    verifie: true
+  - id: serper_allemagne
+    nom: Serper — réseaux de gaz en Allemagne
+    type: serper
+    requete: Gasverteilnetz Stilllegung OR Wasserstoff OR Biomethan OR Wärmeplanung
+    echiquier: concurrentiel
+    langue: de
+    fiabilite: a_confirmer
+    verifie: true
 
   # ─────────────── Institutionnel ───────────────
-  - id: serper_imo
-    nom: Serper — OMI
-    type: serper
-    requete: site:imo.org net-zero framework OR MEPC OR GHG
-    echiquier: institutionnel
-    langue: en
-    fiabilite: fiable
-    verifie: true
   - id: serper_commission
     nom: Serper — Commission européenne
     type: serper
-    requete: site:ec.europa.eu maritime ETS OR FuelEU OR shipping emissions
+    requete: site:ec.europa.eu "gas directive" OR biomethane OR "network decommissioning" OR "methane regulation" OR "hydrogen network"
     echiquier: institutionnel
     langue: en
     fiabilite: fiable
     verifie: true
-  - id: serper_parlement
-    nom: Serper — Parlement européen & Conseil
+  - id: serper_acer_ceer
+    nom: Serper — ACER et CEER
     type: serper
-    requete: (site:europarl.europa.eu OR site:consilium.europa.eu) ETS maritime shipping
+    requete: (site:acer.europa.eu OR site:ceer.eu) gas distribution OR decommissioning OR "hydrogen network"
     echiquier: institutionnel
     langue: en
     fiabilite: fiable
     verifie: true
-  - id: serper_emsa
-    nom: Serper — EMSA
+  - id: serper_cre
+    nom: Serper — CRE et ministère (France)
     type: serper
-    requete: site:emsa.europa.eu FuelEU OR ETS OR alternative fuels
-    echiquier: institutionnel
-    langue: en
-    fiabilite: fiable
-    verifie: true
-  - id: serper_france
-    nom: Serper — État français (mer, transition écologique)
-    type: serper
-    requete: (site:mer.gouv.fr OR site:ecologie.gouv.fr) décarbonation maritime OR transport maritime carburants
+    requete: (site:cre.fr OR site:ecologie.gouv.fr) gaz distribution OR biométhane OR déclassement OR "directive 2024/1788"
     echiquier: institutionnel
     langue: fr
     fiabilite: fiable
     verifie: true
+  - id: serper_allemagne_inst
+    nom: Serper — BNetzA, BMWE, Bundestag
+    type: serper
+    requete: (site:bundesnetzagentur.de OR site:bundeswirtschaftsministerium.de OR site:bundestag.de) Gasnetz Stilllegung OR Wasserstoff OR EnWG
+    echiquier: institutionnel
+    langue: de
+    fiabilite: fiable
+    verifie: true
+  - id: serper_royaume_uni
+    nom: Serper — Ofgem et DESNZ
+    type: serper
+    requete: (site:ofgem.gov.uk OR site:gov.uk) "gas networks" hydrogen heating OR decommissioning OR RIIO-3
+    echiquier: institutionnel
+    langue: en
+    fiabilite: fiable
+    verifie: true
+  - id: serper_cpuc
+    nom: Serper — CPUC (Californie)
+    type: serper
+    requete: site:cpuc.ca.gov "gas transition" OR "neighborhood decarbonization" OR "long-term gas planning"
+    echiquier: institutionnel
+    langue: en
+    fiabilite: fiable
+    verifie: true
+  - id: serper_etats_us
+    nom: Serper — régulateurs d'États américains
+    type: serper
+    requete: (site:mass.gov OR site:dps.ny.gov OR site:icc.illinois.gov OR site:psc.state.md.us) "future of gas" OR "gas planning" OR electrification
+    echiquier: institutionnel
+    langue: en
+    fiabilite: fiable
+    verifie: true
+  - id: serper_canada
+    nom: Serper — régulateurs canadiens
+    type: serper
+    requete: (site:oeb.ca OR site:regie-energie.qc.ca OR site:bcuc.com) gas decarbonization OR "renewable natural gas" OR hydrogen
+    echiquier: institutionnel
+    langue: en
+    fiabilite: fiable
+    verifie: true
+  - id: serper_japon
+    nom: Serper — METI et Japan Gas Association
+    type: serper
+    requete: (site:meti.go.jp OR site:gas.or.jp) e-methane OR "synthetic methane" OR "city gas" carbon neutral
+    echiquier: institutionnel
+    langue: en
+    fiabilite: fiable
+    verifie: true
+  - id: serper_chine_coree
+    nom: Serper — Chine et Corée (politiques publiques)
+    type: serper
+    requete: (NDRC OR "National Energy Administration" OR "Ministry of Trade, Industry and Energy") "hydrogen blending" OR "city gas" OR biomethane
+    echiquier: institutionnel
+    langue: en
+    fiabilite: a_confirmer
+    verifie: true
 
-  # ─────────────── Société civile : ONG, recherche, coalitions ───────────────
+  # ─────────────── Société civile ───────────────
   - id: carbon_brief
     nom: Carbon Brief
     type: rss
@@ -162,35 +223,35 @@ sources:
     langue: en
     fiabilite: fiable
     verifie: true
-  - id: icct
-    nom: ICCT
-    type: rss
-    url: https://theicct.org/feed/
-    echiquier: societe_civile
-    langue: en
-    fiabilite: fiable
-    verifie: true
-  - id: transport_environment
-    nom: Transport & Environment
-    type: serper   # flux RSS inaccessible (contrôle du 09/11/2026) → recherche ciblée sur le site
-    requete: site:transportenvironment.org shipping OR maritime OR ships
-    echiquier: societe_civile
-    langue: en
-    fiabilite: fiable
-    verifie: true
-  - id: serper_ong
-    nom: Serper — ONG & coalitions
+  - id: serper_ong_europe
+    nom: Serper — ONG et think tanks européens
     type: serper
-    requete: (Clean Shipping Coalition OR "Getting to Zero" OR UMAS OR "Global Maritime Forum") shipping decarbonisation
+    requete: ("Regulatory Assistance Project" OR "Agora Energiewende" OR E3G OR "Deutsche Umwelthilfe" OR "CAN Europe") gas grid OR "gas distribution" OR decommissioning
     echiquier: societe_civile
     langue: en
     fiabilite: a_confirmer
     verifie: true
-  - id: serper_ong_fr
-    nom: Serper — société civile FR
+  - id: serper_ong_amerique
+    nom: Serper — ONG nord-américaines
     type: serper
-    requete: transport maritime pollution OR décarbonation ONG OR syndicat OR chargeurs
+    requete: (RMI OR "Building Decarbonization Coalition" OR "Sierra Club" OR "Environmental Defense Fund" OR "Gas Transition Allies") "gas utility" OR "future of gas"
     echiquier: societe_civile
-    langue: fr
+    langue: en
+    fiabilite: a_confirmer
+    verifie: true
+  - id: serper_recherche
+    nom: Serper — recherche et agences
+    type: serper
+    requete: (IEA OR "Oxford Institute for Energy Studies" OR "Florence School of Regulation" OR PNNL) "gas networks" OR "gas distribution" hydrogen OR biomethane OR decommissioning
+    echiquier: societe_civile
+    langue: en
+    fiabilite: fiable
+    verifie: true
+  - id: serper_consommateurs
+    nom: Serper — consommateurs et coûts
+    type: serper
+    requete: (BEUC OR CLCV OR "consumer" OR "ratepayer") gas network costs OR "gas phase-out" OR "stranded assets"
+    echiquier: societe_civile
+    langue: en
     fiabilite: a_confirmer
     verifie: true

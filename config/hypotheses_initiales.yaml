@@ -7,237 +7,277 @@
 #  - chaque hypothèse a au moins un indicateur qui la CONFIRME et un qui l'INFIRME (falsification) ;
 #  - "requete" alimente la recherche Serper ciblée (une requête par indicateur).
 #
-# État des lieux au 9 novembre 2026 (sources en bas de fichier).
+# Thématique : décarbonation des réseaux de distribution de gaz (Europe, Amérique du Nord, Asie).
+# État des lieux au 8 décembre 2026 (sources en bas de fichier). Les hypothèses maritimes H1 à H3
+# restent en base, archivées.
 
 hypotheses:
 
-  # ───────────────────────────── Q1 — Carburants ─────────────────────────────
-  - id: H1-A
-    question: Q1
+  # ───────────────────────────── Q4 — Molécules ─────────────────────────────
+  - id: H4-A
+    question: Q4
     type: hypothese
     enonce: >
-      Le GNL (avec trajectoire bio-GNL / e-GNL) verrouille le marché : il représente plus de la moitié
-      des commandes de navires à carburant alternatif chaque année jusqu'en 2030.
+      Le biométhane (RNG en Amérique du Nord) reste d'ici 2030 la seule molécule bas carbone injectée à grande
+      échelle dans les réseaux de distribution ; l'hydrogène en mélange et l'e-méthane restent au stade de pilotes
+      ou de volumes marginaux dans les trois régions.
     confiance: probable
     contexte: >
-      DNV : 364 commandes à carburant alternatif sur janv.-oct. 2026 (+57 %), dont 230 au GNL (~63 %),
-      portées par les porte-conteneurs et les rouliers. Méthanol dual-fuel quasi à l'arrêt au S1 2026 (4 navires selon Clarksons).
+      Europe : capacité installée de biométhane de 8,2 bcm/an fin T2 2026 (+17 % en un an), dont 95 % dans cinq pays
+      (carte EBA/GIE). L'AIE projette la production européenne de biogaz et biométhane à environ 62 % de l'objectif
+      REPowerEU de 35 bcm en 2030. Japon : objectif de 1 % d'e-méthane et de biogaz dans le gaz de ville en 2030.
+      Royaume-Uni : le gouvernement juge en mars 2026 que tout rôle de l'hydrogène dans le chauffage domestique
+      viendrait plus tard et serait limité.
     indicateurs:
-      - id: H1-A-1
-        description: Part du GNL > 50 % dans le décompte mensuel DNV des commandes à carburant alternatif
+      - id: H4-A-1
+        description: Nouvelles capacités de biométhane ou de RNG raccordées aux réseaux de distribution (cartes EBA/GIE, rapports d'injection, annonces d'utilities)
         sens: confirme
-        requete: DNV alternative fuel vessel orders LNG share month
-      - id: H1-A-2
-        description: Contrats d'approvisionnement ou d'offtake bio-GNL / e-GNL signés par des armateurs
+        requete: biomethane grid injection capacity distribution network new plants
+      - id: H4-A-2
+        description: Tarifs RNG volontaires ou obligations d'incorporation de gaz renouvelable approuvés pour des distributeurs
         sens: confirme
-        requete: bio-LNG bunkering offtake agreement shipping line
-      - id: H1-A-3
-        description: Deux mois consécutifs où la part GNL passe sous 40 % des commandes alternatives
+        requete: renewable natural gas tariff approved gas utility commission
+      - id: H4-A-3
+        description: Réduction des soutiens publics au biométhane ou recul des mises en service d'unités
         sens: infirme
-        requete: alternative fuel orders ammonia methanol overtake LNG
+        requete: biomethane support scheme cut new plants slowdown
 
-  - id: H1-B
-    question: Q1
+  - id: H4-B
+    question: Q4
     type: hypothese
     enonce: >
-      Bascule vers les filières « zéro émission » : à partir de 2028, ammoniac, méthanol et éthanol
-      réunis dépassent le GNL dans les commandes à carburant alternatif.
+      L'hydrogène entre dans la distribution par l'Asie : d'ici 2030, la Chine ou la Corée du Sud autorisent
+      réglementairement un mélange d'hydrogène (10 % ou plus) dans des réseaux de gaz de ville au-delà des
+      démonstrateurs, avant toute généralisation en Europe ou en Amérique du Nord.
+    confiance: plausible
+    contexte: >
+      Chine : premier démonstrateur de mélange à l'échelle de 100 000 foyers lancé à Weifang (Shandong) en avril 2026,
+      réglable de 0 à 10 % d'hydrogène ; le plan pétrole et gaz 2026-2030 soutient des pilotes de mélange dans les
+      gazoducs. Corée du Sud : le ministère de l'Industrie visait la commercialisation d'un mélange à 20 % en 2026,
+      avec une révision de la loi sur le gaz de ville.
+    indicateurs:
+      - id: H4-B-1
+        description: Norme nationale ou modification législative autorisant le mélange d'hydrogène dans les réseaux de gaz de ville (Chine, Corée, Japon)
+        sens: confirme
+        requete: hydrogen blending city gas standard approved law Korea China
+      - id: H4-B-2
+        description: Démonstrateur de mélange passant à l'échelle d'une ville entière ou de plus de 100 000 foyers
+        sens: confirme
+        requete: hydrogen blended natural gas city pipeline households project launch
+      - id: H4-B-3
+        description: Suspension, report ou arrêt d'un démonstrateur de mélange pour raisons de sécurité ou de coût
+        sens: infirme
+        requete: hydrogen blending pilot suspended cancelled gas distribution network
+
+  - id: H4-C
+    question: Q4
+    type: contre
+    enonce: >
+      Le verdissement des molécules recule au profit de la baisse des volumes : distributeurs et régulateurs
+      revoient à la baisse leurs objectifs de gaz renouvelable et d'hydrogène, et l'électrification devient le levier
+      principal de décarbonation de la distribution.
+    confiance: plausible
+    contexte: >
+      Allemagne : 13 % des Stadtwerke interrogés par la VKU prévoient de déclasser tout leur réseau de distribution
+      et 25 % une approche mixte (novembre 2026). Agora Energiewende estime que plus de 90 % des réseaux de
+      distribution existants n'auront plus d'usage à l'horizon de la neutralité climatique en 2045.
+    indicateurs:
+      - id: H4-C-1
+        description: Distributeur ou régulateur revoyant à la baisse un objectif de gaz renouvelable ou d'hydrogène
+        sens: confirme
+        requete: gas utility scales back renewable natural gas hydrogen target
+      - id: H4-C-2
+        description: Baisse des volumes distribués ou du nombre de raccordements annoncée par des GRD
+        sens: confirme
+        requete: gas distribution volumes decline connections heat pumps utility annual report
+      - id: H4-C-3
+        description: Objectif national de gaz renouvelable relevé ou rendu contraignant pour les fournisseurs
+        sens: infirme
+        requete: mandatory renewable gas blending obligation suppliers 2030 target
+
+  # ───────────────────────────── Q5 — Cadre public ─────────────────────────────
+  - id: H5-A
+    question: Q5
+    type: hypothese
+    enonce: >
+      En Europe, le déclassement planifié devient la norme : d'ici fin 2028, au moins cinq États membres ont
+      transposé l'article 57 de la directive 2024/1788 et des GRD publient les premiers plans de déclassement
+      approuvés par le régulateur.
+    confiance: probable
+    contexte: >
+      Transposition due le 5 août 2026. Allemagne : projet de loi de réforme de l'EnWG adopté en conseil des ministres
+      le 25 mars 2026, première lecture au Bundestag le 23 avril, préavis de déclassement de dix ans en débat.
+      France : directive non transposée à l'échéance ; un projet de loi d'adaptation au droit de l'UE (article 38)
+      est en discussion au Sénat.
+    indicateurs:
+      - id: H5-A-1
+        description: Loi de transposition adoptée prévoyant des plans de déclassement des réseaux de distribution
+        sens: confirme
+        requete: transposition gas directive 2024/1788 adopted law network decommissioning plans
+      - id: H5-A-2
+        description: Premier plan de déclassement (total ou partiel) d'un GRD publié ou approuvé
+        sens: confirme
+        requete: gas distribution network decommissioning plan published DSO regulator Stilllegungsplan
+      - id: H5-A-3
+        description: Procédure d'infraction pour non-transposition ou report national des obligations de déclassement
+        sens: infirme
+        requete: infringement non-transposition directive 2024/1788 member states gas package
+
+  - id: H5-B
+    question: Q5
+    type: hypothese
+    enonce: >
+      En Amérique du Nord, la transition reste État par État et progressive : les procédures « future of gas »
+      aboutissent à des pilotes de décarbonation de quartier et à la fin des aides au raccordement, sans plan de
+      déclassement d'un réseau entier avant 2030.
+    confiance: probable
+    contexte: >
+      Californie : premier tour de candidatures pour les pilotes de décarbonation de quartier en décembre 2026, jusqu'à
+      30 pilotes, consentement des riverains abaissé à 67 % au moins. Massachusetts : ordonnance du DPU imposant des
+      pilotes d'électrification ciblée et des plans de conformité climatique. New York : suppression de la règle des
+      100 pieds d'extension gratuite. Illinois : phase 2 prolongée au 31 décembre 2026.
+    indicateurs:
+      - id: H5-B-1
+        description: Décision d'une commission d'État ou provinciale approuvant des pilotes de décarbonation de quartier ou d'électrification ciblée
+        sens: confirme
+        requete: commission approves neighborhood decarbonization targeted electrification pilot gas utility
+      - id: H5-B-2
+        description: Suppression ou réduction des allocations d'extension de réseau gaz
+        sens: confirme
+        requete: line extension allowance eliminated gas utility commission order
+      - id: H5-B-3
+        description: Loi d'État ou fédérale interdisant les restrictions au gaz (préemption) ou garantissant un « droit au gaz »
+        sens: infirme
+        requete: state law prohibits gas bans preemption energy choice 2026
+
+  - id: H5-C
+    question: Q5
+    type: contre
+    enonce: >
+      L'accessibilité financière freine le déclassement : gouvernements et régulateurs privilégient le maintien
+      et le verdissement des réseaux, reportent les échéances et socialisent les coûts plutôt que de planifier
+      des fermetures.
+    confiance: plausible
+    contexte: >
+      UE : accord du Conseil en novembre 2026 sur un report ciblé de certaines obligations du règlement méthane
+      2024/1787, proposé par la Commission en octobre. Allemagne : en audition au Bundestag, une partie de la filière
+      plaide pour le « verdissement plutôt que la fermeture ». États-Unis : l'accessibilité financière pèse sur le
+      débat des interdictions de gaz aux élections de mi-mandat 2026.
+    indicateurs:
+      - id: H5-C-1
+        description: Report ou assouplissement d'obligations de décarbonation des réseaux (méthane, plans, délais)
+        sens: confirme
+        requete: postpone obligations gas networks methane regulation affordability delay
+      - id: H5-C-2
+        description: Mécanisme public de soutien au maintien des réseaux (amortissement accéléré financé par l'État, garantie) sans calendrier de déclassement
+        sens: confirme
+        requete: accelerated depreciation gas network state guarantee regulator decision
+      - id: H5-C-3
+        description: Date de fin de distribution fixée ou préavis de déconnexion raccourci par une autorité
+        sens: infirme
+        requete: gas network shutdown date set city regulator disconnection notice
+
+  # ───────────────────────────── Q6 — Acteurs & opportunités ─────────────────────────────
+  - id: H6-A
+    question: Q6
+    type: hypothese
+    enonce: >
+      Les GRD européens et les utilities nord-américaines se transforment en opérateurs multi-énergies (réseaux de
+      chaleur, géothermie en réseau, biométhane) ; la demande de conseil se concentre sur la planification intégrée
+      gaz-électricité-chaleur et la gestion des actifs échoués.
+    confiance: probable
+    contexte: >
+      New York : plusieurs pilotes de réseaux thermiques d'utilities attendent le passage à la phase de construction.
+      Massachusetts : le dossier tarifaire d'Eversource sur la géothermie en réseau pourrait fixer le cadre.
+      Le PNNL publie en juillet 2026 des études de cas de planification coordonnée gaz-électricité.
+    indicateurs:
+      - id: H6-A-1
+        description: GRD ou utility lançant une activité de réseau de chaleur ou de géothermie en réseau
+        sens: confirme
+        requete: gas utility networked geothermal thermal energy network launch
+      - id: H6-A-2
+        description: Appels d'offres ou études de planification intégrée et de déclassement commandés par des collectivités ou régulateurs
+        sens: confirme
+        requete: tender integrated energy planning gas network decommissioning study municipality
+      - id: H6-A-3
+        description: GRD recentrés sur le seul gaz (cession ou abandon de leurs activités de diversification)
+        sens: infirme
+        requete: gas utility exits district heating sells renewable business refocus
+
+  - id: H6-B
+    question: Q6
+    type: hypothese
+    enonce: >
+      En Asie, les distributeurs (Tokyo Gas, Osaka Gas, ENN, Towngas, KOGAS) misent sur de nouvelles molécules plutôt
+      que sur le déclin des volumes ; les opportunités y portent sur les chaînes d'approvisionnement, la
+      comptabilisation carbone et la certification des gaz bas carbone.
+    confiance: plausible
+    contexte: >
+      Japon : objectif de 1 % d'e-méthane dans le gaz de ville en 2030 ; le projet ReaCH4 (Tokyo Gas, Osaka Gas,
+      Toho Gas, Mitsubishi, Sempra) vise 130 000 t/an, soit 1 % de leur demande combinée. Osaka Gas renforce
+      production et achats d'e-méthane (mai 2026). Chine : 264 projets de gaz de ville pour ENN Energy fin 2025.
+    indicateurs:
+      - id: H6-B-1
+        description: Décision finale d'investissement d'un projet d'e-méthane ou de biométhane destiné au gaz de ville
+        sens: confirme
+        requete: e-methane final investment decision city gas Japan ReaCH4
+      - id: H6-B-2
+        description: Certificats ou règles de comptabilisation des gaz bas carbone adoptés (Japon, Corée, Chine)
+        sens: confirme
+        requete: clean gas certificate city gas e-methane CO2 accounting rules
+      - id: H6-B-3
+        description: Report ou abandon de projets d'e-méthane ou d'hydrogène par des distributeurs asiatiques
+        sens: infirme
+        requete: e-methane project delayed cancelled cost Tokyo Gas Osaka Gas
+
+  - id: H6-C
+    question: Q6
+    type: contre
+    enonce: >
+      La consolidation financière domine : la baisse attendue des volumes se traduit par des dépréciations, des
+      cessions et des rachats de réseaux par des fonds, plutôt que par une diversification des opérateurs en place.
     confiance: peu probable
     contexte: >
-      Premiers rouliers à l'ammoniac commandés en 2026 ; intérêt croissant pour l'éthanol (Vale, motoristes).
-      La bascule suppose un signal-prix fort (OMI ou UE) et des usines de carburants verts financées.
+      Les grands distributeurs restent profitables à court terme (Towngas : bénéfice net en hausse de 23 % au
+      premier semestre 2026), ce qui rend une vague de cessions peu probable à brève échéance.
     indicateurs:
-      - id: H1-B-1
-        description: Décisions finales d'investissement (FID) d'usines d'e-méthanol ou d'ammoniac vert avec débouché maritime
+      - id: H6-C-1
+        description: Dépréciation d'actifs de distribution de gaz annoncée par un opérateur
         sens: confirme
-        requete: final investment decision green ammonia e-methanol plant shipping fuel
-      - id: H1-B-2
-        description: Commandes groupées (≥ 4 navires) à l'ammoniac, au méthanol ou à l'éthanol par un grand armateur
+        requete: impairment gas distribution assets utility writedown
+      - id: H6-C-2
+        description: Cession ou rachat d'un réseau de distribution par un fonds d'infrastructure
         sens: confirme
-        requete: orders ammonia-fuelled vessels series shipowner
-      - id: H1-B-3
-        description: Abandon ou report de projets d'usines de carburants verts maritimes
+        requete: acquisition gas distribution network infrastructure fund deal
+      - id: H6-C-3
+        description: Hausse de la base d'actifs régulés approuvée pour le renouvellement des canalisations
         sens: infirme
-        requete: green methanol project cancelled delayed shipping
-
-  - id: H1-C
-    question: Q1
-    type: contre
-    enonce: >
-      Attentisme durable : faute de visibilité réglementaire, les armateurs repoussent le choix ;
-      le volume de commandes alternatives stagne ou recule et les navires « ready » (méthanol-ready,
-      ammonia-ready) remplacent les commandes réellement bi-carburant.
-    confiance: plausible
-    contexte: >
-      Au S1 2026, 85 navires commandés « methanol-ready » contre 4 en méthanol dual-fuel (Clarksons).
-      DNV avait relevé un recul des commandes alternatives au S1 avant le rebond du T3.
-    indicateurs:
-      - id: H1-C-1
-        description: Hausse de la part des commandes « ready » au détriment des commandes bi-carburant
-        sens: confirme
-        requete: methanol-ready ammonia-ready newbuild orders share
-      - id: H1-C-2
-        description: Déclarations d'armateurs liant explicitement le report de commandes à l'incertitude OMI
-        sens: confirme
-        requete: shipowners delay newbuild orders IMO uncertainty fuel choice
-      - id: H1-C-3
-        description: Commandes alternatives trimestrielles en hausse deux trimestres de suite (dynamique T3 2026 confirmée)
-        sens: infirme
-        requete: DNV quarterly alternative fuel orders record
-
-  # ───────────────────────────── Q2 — Régulation ─────────────────────────────
-  - id: H2-A
-    question: Q2
-    type: hypothese
-    enonce: >
-      Le Net-Zero Framework est adopté par l'OMI fin 2026 ou en 2027 sous une forme affaiblie
-      (sans fonds centralisé et/ou objectifs abaissés), et l'UE ajuste ETS/FuelEU pour éviter la double charge.
-    confiance: plausible
-    contexte: >
-      Adoption ajournée d'un an en octobre 2025 ; texte d'avril 2025 maintenu comme base au MEPC 84 (avril 2026) ;
-      ISWG-GHG de septembre 2026 sans accord, l'UE se disant ouverte à renoncer au fonds centralisé.
-      MEPC 85 du 30 nov. au 3 déc. 2026, reprise de la session extraordinaire prévue le 4 déc. 2026.
-    indicateurs:
-      - id: H2-A-1
-        description: Texte de compromis issu de l'ISWG-GHG 23 (23-27 nov. 2026) soutenu par une majorité d'États
-        sens: confirme
-        requete: IMO ISWG-GHG 23 net-zero framework compromise
-      - id: H2-A-2
-        description: Vote d'adoption à la session extraordinaire de l'OMI (décembre 2026 ou suivante)
-        sens: confirme
-        requete: IMO extraordinary session net-zero framework adopted vote
-      - id: H2-A-3
-        description: Nouvel ajournement ou retrait du texte de l'ordre du jour
-        sens: infirme
-        requete: IMO net-zero framework adjourned again December
-
-  - id: H2-B
-    question: Q2
-    type: hypothese
-    enonce: >
-      Nouvel échec ou report à l'OMI ; l'UE consolide et étend son régime régional
-      (FuelEU, ETS étendu aux navires de 400 à 5 000 GT, offshore), qui devient la référence de fait.
-    confiance: plausible
-    contexte: >
-      Proposition de révision de l'ETS du 17 juillet 2026 (COM(2026) 616) : navires de 400-5 000 GT dès 2031,
-      réserve de 110 M de quotas pour carburants durables. Orientation générale du Conseil visée le 11 déc. 2026,
-      plénière indicative du Parlement le 14 déc. 2026, accord visé au T1 2027.
-    indicateurs:
-      - id: H2-B-1
-        description: Orientation générale du Conseil ou vote du Parlement maintenant l'extension maritime de l'ETS
-        sens: confirme
-        requete: Council general approach ETS review maritime small ships
-      - id: H2-B-2
-        description: Déclarations de la Commission présentant le régime UE comme modèle en cas d'échec OMI
-        sens: confirme
-        requete: European Commission regional measures shipping IMO failure ETS
-      - id: H2-B-3
-        description: Adoption du Net-Zero Framework à l'OMI
-        sens: infirme
-        requete: IMO adopts net-zero framework
-
-  - id: H2-C
-    question: Q2
-    type: contre
-    enonce: >
-      Recul réglementaire : sous la pression géopolitique (États-Unis) et industrielle, l'UE assouplit
-      son régime (report de calendrier, exemptions élargies, baisse d'ambition) et l'OMI reste bloquée.
-    confiance: plausible
-    contexte: >
-      Les États-Unis ont menacé de sanctions, frais portuaires et restrictions de visas les soutiens du cadre OMI.
-      La Grèce aurait poussé en interne contre la position UE. Dérogations shipping prolongées à 2035 dans la proposition ETS.
-    indicateurs:
-      - id: H2-C-1
-        description: Amendements Parlement/Conseil retardant l'extension de l'ETS maritime ou élargissant les exemptions
-        sens: confirme
-        requete: amendment delay ETS maritime extension exemption Parliament Council
-      - id: H2-C-2
-        description: Mesures de rétorsion américaines visant des États ou armateurs pour leur soutien au cadre OMI
-        sens: confirme
-        requete: United States retaliation IMO carbon levy shipping sanctions port fees
-      - id: H2-C-3
-        description: Accord trilogue maintenant le calendrier et le périmètre proposés par la Commission
-        sens: infirme
-        requete: trilogue agreement ETS review maritime
-
-  # ───────────────────────── Q3 — Acteurs & opportunités ─────────────────────────
-  - id: H3-A
-    question: Q3
-    type: hypothese
-    enonce: >
-      En 2027-2028, le principal gisement d'opportunités est la conformité réglementaire
-      (mise en commun FuelEU, ETS, MRV, vérification, données) chez les armateurs européens de taille moyenne.
-    confiance: probable
-    contexte: >
-      Première période de vérification FuelEU achevée en 2026 (pénalité 2 400 €/t VLSFO-équivalent, ~640 €/t CO2e) ;
-      erreurs de calcul signalées exposant des opérateurs à des pénalités ; ETS à 100 % des émissions restituées dès 2026.
-    indicateurs:
-      - id: H3-A-1
-        description: Nouveaux acteurs, levées de fonds ou acquisitions dans les services de conformité FuelEU/ETS
-        sens: confirme
-        requete: FuelEU pooling platform funding acquisition compliance startup
-      - id: H3-A-2
-        description: Pénalités, litiges ou erreurs de conformité rendus publics chez des armateurs
-        sens: confirme
-        requete: FuelEU penalty shipowner non-compliance error
-      - id: H3-A-3
-        description: Offres de conformité intégrées gratuitement par les sociétés de classification ou les grands logiciels de flotte
-        sens: infirme
-        requete: classification society free FuelEU ETS compliance tool fleet software
-
-  - id: H3-B
-    question: Q3
-    type: hypothese
-    enonce: >
-      Le gisement principal se déplace vers l'infrastructure portuaire : soutage de carburants alternatifs
-      et branchement électrique à quai (obligatoire pour certains navires en 2030 au titre de FuelEU/AFIR).
-    confiance: plausible
-    contexte: >
-      L'obligation de branchement à quai (porte-conteneurs et navires à passagers, ports du RTE-T) s'applique en 2030 ;
-      le soutage GNL est mature, le soutage méthanol actif dans les ports chinois au S1 2026.
-    indicateurs:
-      - id: H3-B-1
-        description: Appels d'offres ou financements (MIE/CEF, AFIR) pour le branchement à quai ou le soutage dans les ports UE
-        sens: confirme
-        requete: onshore power supply port tender funding CEF AFIR 2030
-      - id: H3-B-2
-        description: Décisions d'investissement de ports français ou européens dans le soutage de carburants alternatifs
-        sens: confirme
-        requete: port investment alternative fuel bunkering methanol ammonia Europe
-      - id: H3-B-3
-        description: Reports ou dérogations à l'obligation de branchement à quai de 2030
-        sens: infirme
-        requete: onshore power supply 2030 obligation delay derogation ports
-
-  - id: H3-C
-    question: Q3
-    type: contre
-    enonce: >
-      Consolidation : grands armateurs, sociétés de classification et énergéticiens internalisent ou captent
-      les besoins (conformité, carburants, données), laissant peu de place aux prestataires indépendants.
-    confiance: plausible
-    contexte: >
-      Les grandes sociétés de classification et les éditeurs de logiciels de flotte élargissent leurs offres réglementaires ;
-      les grands armateurs disposent d'équipes de décarbonation internes.
-    indicateurs:
-      - id: H3-C-1
-        description: Acquisitions de cabinets ou start-up de décarbonation maritime par des groupes établis
-        sens: confirme
-        requete: acquisition maritime decarbonisation consultancy classification society
-      - id: H3-C-2
-        description: Annonces d'offres « tout-en-un » conformité + carburant par des énergéticiens ou armateurs
-        sens: confirme
-        requete: energy company bundled FuelEU compliance fuel offer shipping
-      - id: H3-C-3
-        description: Hausse des appels d'offres ou recrutements de prestataires externes par des armateurs moyens
-        sens: infirme
-        requete: shipowner tender decarbonisation consultant FuelEU ETS advisory
+        requete: rate case approved pipeline replacement investment gas utility rate base
 
 sources_contexte:
-  - https://www.carbonbrief.org/qa-how-countries-got-the-global-net-zero-shipping-deal-back-on-track
-  - https://shippingtelegraph.com/decarbonisation/imos-net-zero-framework-heads-for-december-as-states-still-divided/
-  - https://gcaptain.com/alternative-fuel-ship-orders-up-57-in-2026-as-lng-continues-to-dominate/
-  - https://www.xindemarinenews.com/news/2072965970470928385
-  - https://greenfineprint.com/articles/eu-ets-review-changes
-  - https://apeks.tech/news/fueleu-first-verification-period/
-  - https://splash247.com/fueleu-maritime-calculation-error-exposes-operators-to-millions-in-unintended-penalties/
+  - https://www.bioenergy-news.com/?p=20614
+  - https://www.iea.org/reports/renewables-2026/biogases
+  - https://homekog.co.uk/heat-pump-advice/hydrogen-vs-heat-pumps/
+  - https://globaltimes.cn/page/202604/1359239.shtml
+  - https://www.spglobal.com/energy/en/news-research/latest-news/energy-transition/082126-china-targets-1200-km-hydrogen-pipeline-underground-storage-in-5-year-plan
+  - https://www.asiae.co.kr/en/article/2022020811145498461
+  - https://oenergetice.cz/en/natural-gas/more-than-a-third-of-german-municipal-utilities-plan-to-shut-down-gas-networks
+  - https://reneweconomy.com.au/germany-kickstarts-plans-to-dismantle-gas-distribution-network/amp/
+  - https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=legissum:4773283
+  - https://www.ihk.de/regensburg/fachthemen/energie-und-umwelt/nachrichten-energie/zukunft-der-gasnetze-7010274
+  - https://www.bundestag.de/dokumente/textarchiv/2026/kw17-de-energiewirtschaftsgesetz-1165924
+  - https://www.seban-associes.avocat.fr/electrification-des-usages-le-programme-100-territoires-delectrification-face-a-linertie-normative/
+  - https://www.senat.fr/enseance/2025-2026/348/Amdt_204.html
+  - https://advancedenergyunited.org/blog/future-of-gas-proceedings-a-national-overview-and-lessons-learned/
+  - https://buildingdecarb.org/momentum-q2-2025
+  - https://buildingdecarb.org/momentum-q1-2026
+  - https://buildingdecarb.org/momentum-q2-2026
+  - https://www.sierraclub.org/environmental-law/massachusetts-department-public-utilities-issues-landmark-order-building
+  - https://www.clydeco.com/en/insights/2026/11/eu-methane-regulation-what-the-provisional-two-yea
+  - https://www.bundestag.de/1179214
+  - https://www.spglobal.com/energy/en/news-research/latest-news/natural-gas/092426-affordability-looms-large-over-gas-ban-debate-in-2026-midterm-elections
+  - https://www.pnnl.gov/main/publications/external/technical_reports/PNNL-39539.pdf
+  - https://www.spglobal.com/energy/en/news-research/latest-news/energy-transition/070124-tokyo-gas-santos-explore-up-to-300000-mtyear-e-methane-output-in-australia
+  - https://english.adnkronos.com/2026/05/07/osaka-gas-boosting-e-methane-production-procurement/
+  - https://doc.irasia.com/listco/hk/ennenergy/annual/ar335566-ew02688ar25.pdf
+  - https://hk.linkedin.com/in/vincent-chan-13408757

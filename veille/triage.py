@@ -24,9 +24,7 @@ et tu ne juges pas si une hypothèse est vraie. L'analyste humain tranche.
 {hypotheses}
 
 ## Échiquiers (grille d'Harbulot)
-- concurrentiel : armateurs, chantiers, motoristes, énergéticiens, ports en tant qu'opérateurs, classification, prestataires
-- institutionnel : UE, OMI, États, régulateurs
-- societe_civile : ONG, coalitions, chercheurs, syndicats, opinion, chargeurs
+{echiquiers}
 Choisis l'échiquier de l'ACTEUR PRINCIPAL dont l'article rapporte une action ou une position.
 
 ## Règles
@@ -42,8 +40,8 @@ Choisis l'échiquier de l'ACTEUR PRINCIPAL dont l'article rapporte une action ou
 
 ## Format de sortie
 Réponds UNIQUEMENT avec un tableau JSON, un objet par article, dans cet ordre :
-[{{"i": 0, "pertinent": true, "score": 7, "echiquier": "institutionnel", "questions": ["Q2"],
-   "liens": [{{"hypothese": "H2-B", "indicateur": "H2-B-1", "relation": "soutient", "justification": "..."}}],
+[{{"i": 0, "pertinent": true, "score": 7, "echiquier": "institutionnel", "questions": ["Q5"],
+   "liens": [{{"hypothese": "H5-B", "indicateur": "H5-B-1", "relation": "soutient", "justification": "..."}}],
    "resume": "..."}}]
 """
 
@@ -64,6 +62,7 @@ def construire_systeme(domaine: dict, hypotheses: list[dict], indicateurs_par_h:
         finalite=" ".join(domaine["finalite"].split()),
         questions=questions,
         hypotheses="\n".join(blocs),
+        echiquiers="\n".join(f"- {e} : {domaine['echiquiers'][e]}" for e in ECHIQUIERS),
     )
 
 

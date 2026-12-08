@@ -6,7 +6,7 @@ on:
       action:
         description: Action à lancer
         type: choice
-        options: [tests, import-config, import-config-maj-sources, sante-sources, activer-hypotheses-proposees, renvoyer-dernier-brief]
+        options: [tests, import-config, import-config-maj-sources, changer-thematique, sante-sources, activer-hypotheses-proposees, renvoyer-dernier-brief]
         default: tests
   push:
     branches: [main]
@@ -31,6 +31,9 @@ jobs:
       - name: Import de la configuration
         if: github.event_name == 'workflow_dispatch' && startsWith(inputs.action, 'import-config')
         run: python -m veille.seed ${{ inputs.action == 'import-config-maj-sources' && '--maj-sources' || '' }}
+      - name: Changer de thématique (import + archivage de l'ancienne)
+        if: github.event_name == 'workflow_dispatch' && inputs.action == 'changer-thematique'
+        run: python -m veille.seed --maj-sources --changer-thematique
       - name: Activer les hypothèses proposées (décision humaine)
         if: github.event_name == 'workflow_dispatch' && inputs.action == 'activer-hypotheses-proposees'
         run: python -m veille.valider --activer-proposees --motif "Validées par l'analyste (déclenchement manuel ${{ github.actor }}, run ${{ github.run_id }})"

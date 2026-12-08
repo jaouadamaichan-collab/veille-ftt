@@ -17,7 +17,7 @@ Toute évolution de ces décisions doit être reportée ici.
 | D1 | Nouvel agent, conçu autour de F-T-T. `veille-agent` tourne en parallèle ~4 semaines pour comparaison. |
 | D2 | Destinataire unique : le propriétaire du dépôt, en position d'analyste/consultant. |
 | D8 | Finalité : anticiper les évolutions du secteur pour orienter ses prises de position et repérer des opportunités professionnelles. Le contenu (LinkedIn) est une conséquence, pas une fin. |
-| D3/D7 | Domaine pilote unique : **décarbonation du transport maritime**. |
+| D3/D7 | Domaine pilote unique : **décarbonation du transport maritime** (9 nov. – 8 déc. 2026), remplacé le 8 décembre 2026 par la **décarbonation des réseaux de distribution de gaz en Europe, Amérique du Nord et Asie** (D30). |
 | D4 | Couverture du cycle complet (orientation → collecte → analyse → diffusion → feedback), en version minimale à chaque étape. |
 
 ## 2. Répartition des rôles (thèse : puzzles vs mystères, p. 302-304)
@@ -102,3 +102,12 @@ Voir `sql/schema.sql`.
 - Échiquiers invisibles : p. 294-296
 - IA : puzzles vs mystères, trois principes de collaboration : p. 302-314
 - Pyramide de la performance analytique (H-O-T) : p. 463-469
+
+## Changement de thématique (8 décembre 2026)
+
+| # | Décision |
+|---|----------|
+| D30 | Nouvelle thématique : décarbonation des réseaux de distribution de gaz (Europe, Amérique du Nord, Asie). Questions Q4 (molécules), Q5 (cadre public), Q6 (acteurs et opportunités) ; hypothèses H4 à H6, importées « proposées ». |
+| D31 | L'ancienne thématique est **archivée, pas supprimée** : hypothèses H1 à H3 au statut « archivée » avec motif historisé, indicateurs et sources maritimes désactivés, signaux et briefs conservés. |
+| D32 | Le cadrage propre à une thématique (échiquiers, émetteurs institutionnels et de la société civile) vit dans `config/domaine.yaml` ; le code n'en contient plus. |
+

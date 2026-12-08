@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 import streamlit as st
 
-from . import decisions
+from . import config, decisions
 from .brief import NOMS_ECHIQUIERS, NOMS_STATUTS, date_longue
 from .config import FIABILITES, VRAISEMBLANCE
 from .db import Base
@@ -138,10 +138,11 @@ def page_hypotheses(db: Base) -> None:
 
     voir_archivees = st.toggle("Afficher les hypothèses archivées", value=False)
     for q in questions:
+        visibles = [h for h in hypotheses if h["question_id"] == q["id"] and (voir_archivees or h["statut"] != "archivee")]
+        if not visibles:
+            continue  # question d'une thématique archivée : visible avec le bouton ci-dessus
         st.subheader(f"{q['id']} — {q['intitule']}")
-        for h in (h for h in hypotheses if h["question_id"] == q["id"]):
-            if h["statut"] == "archivee" and not voir_archivees:
-                continue
+        for h in visibles:
             etiquette = "contre-hypothèse" if h["type"] == "contre" else "hypothèse"
             titre = f"{h['id']} · {NOMS_STATUTS_H[h['statut']]} · {h.get('confiance') or '—'} · ▲{compte[(h['id'], 'soutient')]} ▼{compte[(h['id'], 'contredit')]}"
             with st.expander(titre):
@@ -319,7 +320,7 @@ def afficher(db: Base) -> None:
     st.markdown(CSS, unsafe_allow_html=True)
     with st.sidebar:
         st.markdown("## Veille F-T-T")
-        st.caption("Décarbonation du transport maritime")
+        st.caption(config.domaine()["domaine"])
         page = st.radio("Navigation", PAGES, label_visibility="collapsed")
         en_attente = len(db.t("liens").select("id").eq("statut", "propose").execute().data)
         proposees = len(db.t("hypotheses").select("id").eq("statut", "proposee").execute().data)
