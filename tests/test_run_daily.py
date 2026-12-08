@@ -76,15 +76,15 @@ def faux_rss(source, depuis):
     if source["id"] == "mort":
         raise ErreurSource("404")
     return [
-        {"url": "https://gcaptain.com/a?utm_source=x", "titre": "IMO net-zero framework talks stall again", "extrait": "Delegates failed to agree on GHG pricing.", "source_id": "gcaptain", "origine": "rss", "domaine": "gcaptain.com", "langue": "en", "publie_le": None},
+        {"url": "https://gcaptain.com/a?utm_source=x", "titre": "IMO-style talks stall as gas network decommissioning plans slip", "extrait": "Delegates failed to agree on GHG pricing.", "source_id": "gcaptain", "origine": "rss", "domaine": "gcaptain.com", "langue": "en", "publie_le": None},
         {"url": "https://gcaptain.com/b", "titre": "Pirates attack tanker off Somalia", "extrait": "", "source_id": "gcaptain", "origine": "rss", "domaine": "gcaptain.com", "langue": "en", "publie_le": None},
     ]
 
 
 def faux_serper(cle, requete, langue, source_id, origine):
     return [
-        {"url": "https://gcaptain.com/a", "titre": "IMO net-zero framework talks stall again", "extrait": "", "source_id": source_id, "origine": origine, "domaine": "gcaptain.com", "langue": "en", "publie_le": None},
-        {"url": "https://splash247.com/x", "titre": "Methanol dual-fuel orders collapse as owners pick LNG", "extrait": "Only four methanol ships ordered.", "source_id": source_id, "origine": origine, "domaine": "splash247.com", "langue": "en", "publie_le": None},
+        {"url": "https://gcaptain.com/a", "titre": "IMO-style talks stall as gas network decommissioning plans slip", "extrait": "", "source_id": source_id, "origine": origine, "domaine": "gcaptain.com", "langue": "en", "publie_le": None},
+        {"url": "https://splash247.com/x", "titre": "Methanol plans collapse as gas utility picks biomethane", "extrait": "Only four methanol ships ordered.", "source_id": source_id, "origine": origine, "domaine": "splash247.com", "langue": "en", "publie_le": None},
     ]
 
 
@@ -101,12 +101,12 @@ class FauxClient:
         sortie = []
         for a in lot:
             if "Methanol" in a["titre"]:
-                sortie.append({"i": a["i"], "pertinent": True, "score": 8, "echiquier": "concurrentiel", "questions": ["Q1"],
-                               "liens": [{"hypothese": "H1-A", "indicateur": "H1-A-1", "relation": "soutient", "justification": "4 navires méthanol seulement"},
-                                         {"hypothese": "H1-B", "indicateur": None, "relation": "contredit", "justification": "commandes méthanol effondrées"}],
+                sortie.append({"i": a["i"], "pertinent": True, "score": 8, "echiquier": "concurrentiel", "questions": ["Q4"],
+                               "liens": [{"hypothese": "H4-A", "indicateur": "H4-A-1", "relation": "soutient", "justification": "4 navires méthanol seulement"},
+                                         {"hypothese": "H4-B", "indicateur": None, "relation": "contredit", "justification": "commandes méthanol effondrées"}],
                                "resume": "Effondrement des commandes méthanol."})
             else:
-                sortie.append({"i": a["i"], "pertinent": True, "score": 6, "echiquier": "institutionnel", "questions": ["Q2"], "liens": [], "resume": "Blocage à l'OMI."})
+                sortie.append({"i": a["i"], "pertinent": True, "score": 6, "echiquier": "institutionnel", "questions": ["Q5"], "liens": [], "resume": "Blocage à l'OMI."})
         return "```json\n" + json.dumps(sortie) + "\n```"
 
 
@@ -138,8 +138,8 @@ def test_chaine_complete(monkeypatch):
     assert pirates["trie"] and pirates["pertinent"] is False
     assert all("Pirates" not in a["titre"] for lot in FauxClient.appels for a in lot)
     # Tri et liens proposés (contre-preuve comprise)
-    assert {(l["hypothese_id"], l["relation"]) for l in db.liens} == {("H1-A", "soutient"), ("H1-B", "contredit")}
-    assert db.signalees == {"H1-A", "H1-B"}
+    assert {(l["hypothese_id"], l["relation"]) for l in db.liens} == {("H4-A", "soutient"), ("H4-B", "contredit")}
+    assert db.signalees == {"H4-A", "H4-B"}
     imo = next(s for s in db.signaux if "IMO" in s["titre"])
     assert imo["hors_radar"] is True and imo["echiquier"] == "institutionnel"
     assert stats["nb_appels_llm"] == 1 and stats["nb_tries"] == 3

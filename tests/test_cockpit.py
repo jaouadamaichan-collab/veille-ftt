@@ -40,9 +40,9 @@ def test_appliquer_une_suggestion_historise_la_decision(app):
     aller(app, "Brief de la semaine")
     bouton(app, "Appliquer : affaiblie").click().run()
     assert not app.exception
-    h = db.t("hypotheses").select("*").eq("id", "H2-A").execute().data[0]
+    h = db.t("hypotheses").select("*").eq("id", "H5-A").execute().data[0]
     assert h["statut"] == "affaiblie"
-    v = db.t("hypotheses_versions").select("*").eq("hypothese_id", "H2-A").order("cree_le", desc=True).execute().data
+    v = db.t("hypotheses_versions").select("*").eq("hypothese_id", "H5-A").order("cree_le", desc=True).execute().data
     assert v[0]["auteur"] == "humain" and "report du vote" in v[0]["motif"]
     # La suggestion bridée (« maintenir ») n'offre pas de bouton
     assert not any(b.label.startswith("Appliquer : maintenir") for b in app.button)
@@ -51,8 +51,8 @@ def test_appliquer_une_suggestion_historise_la_decision(app):
 def test_archiver_et_valider_le_brief(app):
     db = cockpit_donnees.base()
     aller(app, "Brief de la semaine")
-    bouton(app, "Archiver H3-C").click().run()
-    assert db.t("hypotheses").select("*").eq("id", "H3-C").execute().data[0]["statut"] == "archivee"
+    bouton(app, "Archiver H6-C").click().run()
+    assert db.t("hypotheses").select("*").eq("id", "H6-C").execute().data[0]["statut"] == "archivee"
     bouton(app, "Valider ce brief").click().run()
     assert db.brief("2026-11-16")["statut"] == "valide"
 
@@ -73,11 +73,11 @@ def test_statuer_les_liens(app):
 def test_changement_de_statut_sans_motif_refuse(app):
     db = cockpit_donnees.base()
     aller(app, "Hypothèses")
-    # Premier formulaire « Changer le statut » = H1-A
+    # Premier formulaire « Changer le statut » = H4-A
     app.selectbox[0].set_value("renforcee")
     next(b for b in app.button if b.label == "Enregistrer").click().run()
     assert app.error and "motif" in app.error[0].value.lower()
-    assert db.t("hypotheses").select("*").eq("id", "H1-A").execute().data[0]["statut"] == "active"
+    assert db.t("hypotheses").select("*").eq("id", "H4-A").execute().data[0]["statut"] == "active"
 
 
 def test_ajouter_une_hypothese(app):
@@ -87,7 +87,7 @@ def test_ajouter_une_hypothese(app):
     app.text_input[-1].input("Coûts de production")
     bouton(app, "Ajouter").click().run()
     assert not app.exception
-    assert db.t("hypotheses").select("*").eq("id", "H1-D").execute().data
+    assert db.t("hypotheses").select("*").eq("id", "H4-D").execute().data
 
 
 ENTREE = str(Path(__file__).resolve().parent.parent / "cockpit" / "app.py")

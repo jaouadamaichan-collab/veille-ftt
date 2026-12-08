@@ -48,7 +48,7 @@ si la semaine est pauvre, n'en retiens qu'un ou deux. Pour chacun :
 {{
  "synthese": "2 phrases maximum sur la semaine",
  "mouvements": [
-  {{"titre": "...", "questions": ["Q2"], "hypotheses": ["H2-A", "H2-B"],
+  {{"titre": "...", "questions": ["Q5"], "hypotheses": ["H5-A", "H5-B"],
     "formuler": {{"lectures": [{{"hypothese": "H2-A", "lecture": "..."}}],
                   "contre_lecture": "...",
                   "signaux_attendus": ["si H2-A : ...", "si H2-B : ..."]}},

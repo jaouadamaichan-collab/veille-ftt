@@ -9,30 +9,31 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
+from . import config
 from .config import ECHIQUIERS
 
 STATUTS_ANALYSES = ("active", "renforcee", "affaiblie")
 SEMAINES_AVANT_ARCHIVAGE = 6
 MAX_SIGNAUX_DOSSIER = 120
 
-SUFFIXES_INSTITUTIONS = (
-    "europa.eu", "imo.org", "gouv.fr", ".gov", "gov.uk", "un.org", "unfccc.int",
-    "oecd.org", "itf-oecd.org", "iea.org", "irena.org", "parlement.fr", "senat.fr", "assemblee-nationale.fr",
+# Socle commun ; chaque thématique ajoute les siens dans config/domaine.yaml
+# (`suffixes_institutions`, `domaines_societe_civile`).
+SUFFIXES_INSTITUTIONS_COMMUNS = (
+    "europa.eu", ".gov", "gov.uk", "gouv.fr", "un.org", "unfccc.int", "oecd.org", "iea.org", "irena.org",
+    "parlement.fr", "senat.fr", "assemblee-nationale.fr",
 )
-DOMAINES_SOCIETE_CIVILE = {
-    "transportenvironment.org", "theicct.org", "carbonbrief.org", "globalmaritimeforum.org",
-    "cleanshipping.org", "u-mas.co.uk", "oceanconservancy.org", "opportunitygreen.org",
-    "seas-at-risk.org", "stand.earth", "pacificenvironment.org", "zeroemissionshipping.org",
-}
 NATURES = ("institution", "presse", "societe_civile")
 
 
 def nature_source(domaine: str | None, echiquier_source: str | None) -> str:
     """Nature de l'émetteur, pour la règle « deux sources de nature différente » (D18)."""
     d = (domaine or "").lower()
-    if any(d == s.lstrip(".") or d.endswith(s if s.startswith(".") else "." + s) for s in SUFFIXES_INSTITUTIONS):
+    cadrage = config.domaine()
+    suffixes = SUFFIXES_INSTITUTIONS_COMMUNS + tuple(cadrage.get("suffixes_institutions") or ())
+    if any(d == s.lstrip(".") or d.endswith(s if s.startswith(".") else "." + s) for s in suffixes):
         return "institution"
-    if d in DOMAINES_SOCIETE_CIVILE or echiquier_source == "societe_civile":
+    societe_civile = {x.lower() for x in cadrage.get("domaines_societe_civile") or ()}
+    if d in societe_civile or d.removeprefix("www.") in societe_civile or echiquier_source == "societe_civile":
         return "societe_civile"
     return "presse"
 

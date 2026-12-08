@@ -1,72 +1,130 @@
-# Cadrage du domaine pilote (D3, D7, D8, D14)
-domaine: Décarbonation du transport maritime
+# Cadrage du domaine (D3, D7, D8, D14)
+# Thématique changée le 8 décembre 2026 : la veille maritime (Q1-Q3, H1 à H3) est archivée,
+# consultable dans le cockpit (« Afficher les hypothèses archivées »).
+domaine: Décarbonation des réseaux de distribution de gaz (Europe, Amérique du Nord, Asie)
 destinataire: Analyste/consultant (propriétaire du dépôt)
 finalite: >
-  Anticiper les évolutions du secteur pour orienter les prises de position
-  et repérer des opportunités professionnelles (missions, contacts, sujets d'expertise).
+  Anticiper l'avenir des réseaux de distribution de gaz (verdissement, conversion, déclassement)
+  pour orienter les prises de position et repérer des opportunités professionnelles
+  (missions, contacts, sujets d'expertise) en Europe, en Amérique du Nord et en Asie.
 
+# Grille d'Harbulot : qui range-t-on dans chaque échiquier. Repris tel quel dans le prompt de tri.
 echiquiers:
-  concurrentiel: Armateurs, chantiers, motoristes, fournisseurs d'énergie, ports (en tant qu'opérateurs), sociétés de classification, prestataires
-  institutionnel: UE (Commission, Parlement, Conseil, EMSA), OMI, États, autorités portuaires (en tant que régulateurs)
-  societe_civile: ONG, coalitions sectorielles, chercheurs, syndicats, opinion publique, chargeurs
+  concurrentiel: Gestionnaires de réseaux de distribution (GRD), utilities gazières, énergéticiens, producteurs de biométhane, d'hydrogène et d'e-méthane, équipementiers (chaudières, pompes à chaleur, compteurs), fonds d'infrastructure, associations professionnelles
+  institutionnel: UE (Commission, ACER, Parlement, Conseil), États et ministères, régulateurs (CRE, BNetzA, Ofgem, CPUC, commissions d'État américaines, OEB, Régie de l'énergie), collectivités, METI, NDRC/NEA, MOTIE
+  societe_civile: ONG, think tanks, chercheurs, associations de consommateurs, syndicats, opinion publique
+
+# Classement des émetteurs pour la corroboration (deux sources de nature différente, D18).
+suffixes_institutions:
+  - europa.eu
+  - .gov
+  - gov.uk
+  - gouv.fr
+  - bund.de
+  - bundestag.de
+  - bundesnetzagentur.de
+  - cre.fr
+  - ofgem.gov.uk
+  - ca.gov
+  - mass.gov
+  - ny.gov
+  - oeb.ca
+  - regie-energie.qc.ca
+  - gc.ca
+  - meti.go.jp
+  - go.jp
+  - go.kr
+  - gov.cn
+  - iea.org
+  - irena.org
+  - oecd.org
+domaines_societe_civile:
+  - raponline.org
+  - agora-energiewende.org
+  - agora-energiewende.de
+  - e3g.org
+  - duh.de
+  - caneurope.org
+  - rmi.org
+  - buildingdecarb.org
+  - sierraclub.org
+  - edf.org
+  - gastransitionallies.org
+  - carbonbrief.org
+  - oxfordenergy.org
+  - fsr.eui.eu
+  - clcv.org
+  - beuc.eu
 
 # Pré-filtre sans IA : un signal qui ne contient aucun de ces termes (titre + extrait,
 # insensible à la casse et aux accents) est écarté sans appel LLM. Garder large : le tri fin est fait par Haiku.
+# « gas » seul est volontairement absent (trop de « greenhouse gas »).
 mots_cles_prefiltre:
   # EN
-  - decarboni
-  - emission
-  - carbon
-  - net-zero
-  - net zero
-  - greenhouse
-  - ghg
-  - fueleu
-  - ets
-  - imo
-  - mepc
-  - lng
-  - bio-lng
-  - methanol
-  - ammonia
-  - ethanol
-  - hydrogen
-  - biofuel
-  - e-fuel
-  - alternative fuel
-  - dual-fuel
-  - bunker
-  - shore power
-  - onshore power
-  - wind-assist
-  - pooling
-  - compliance
-  - green corridor
+  - gas network
+  - gas grid
+  - gas distribution
+  - gas utility
+  - gas utilities
+  - gas pipeline
+  - natural gas
+  - city gas
+  - town gas
+  - gas ban
+  - future of gas
+  - biomethane
+  - renewable natural gas
+  - rng
+  - renewable gas
+  - green gas
+  - hydrogen blend
+  - hydrogen-ready
+  - hydrogen heating
+  - e-methane
+  - synthetic methane
+  - methanation
+  - decommission
+  - stranded asset
+  - line extension
+  - thermal energy network
+  - networked geothermal
+  - heat pump
+  - electrification
+  - methane leak
+  - ldar
   # FR
-  - décarbon
-  - carbone
-  - gnl
-  - méthanol
-  - ammoniac
+  - réseau de gaz
+  - gaz naturel
+  - gaz vert
+  - gaz renouvelable
+  - biométhane
+  - méthanisation
   - hydrogène
-  - biocarburant
-  - carburant
-  - soutage
-  - branchement à quai
-  - courant de quai
-  - émissions
-  - omi
+  - déclassement
+  - démantèlement
+  - pompe à chaleur
+  - électrification
+  - grdf
+  # DE
+  - gasnetz
+  - gasverteilnetz
+  - erdgas
+  - biomethan
+  - wasserstoff
+  - stilllegung
+  - wärmeplanung
 
 # Vocabulaire fixe (principe d'identité, D21) — un terme garde le même sens partout.
 vraisemblance: [probable, plausible, peu probable]
 
+# Les identifiants continuent la numérotation (Q1-Q3 = veille maritime archivée).
 questions:
-  - id: Q1
-    intitule: Quelle(s) filière(s) de carburant domineront les commandes de navires et les contrats d'approvisionnement d'ici 2030 ?
+  - id: Q4
+    intitule: Quelles molécules bas carbone entreront réellement dans les réseaux de distribution d'ici 2030 (biométhane/RNG, hydrogène en mélange, e-méthane), et dans quelles régions ?
     echiquier_principal: concurrentiel
-  - id: Q2
-    intitule: Comment évoluera le cadre réglementaire (application de FuelEU et de l'ETS maritime, révisions UE, sort du Net-Zero Framework OMI) ?
+  - id: Q5
+    intitule: Comment les pouvoirs publics encadreront-ils le déclin ou la reconversion des réseaux (plans de déclassement de la directive 2024/1788, procédures « future of gas » nord-américaines, normes de mélange en Asie) ?
     echiquier_principal: institutionnel
-  - id: Q3
-    intitule: Qui se positionne (armateurs, ports, énergéticiens, chantiers, prestataires) et où émergent des besoins adressables par un consultant ?
+  - id: Q6
+    intitule: Qui se positionne (GRD, utilities, énergéticiens, collectivités, investisseurs) et où émergent des besoins adressables par un consultant ?
     echiquier_principal: concurrentiel

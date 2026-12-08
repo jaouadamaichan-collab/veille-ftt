@@ -27,13 +27,15 @@ def test_chaque_question_a_deux_hypotheses_et_une_contre():
 @pytest.mark.parametrize(
     "titre, attendu",
     [
-        ("IMO talks on net-zero framework stall", True),
-        ("FuelEU pooling prices climb", True),
-        ("Le GNL domine les commandes", True),
-        ("Nouvelle usine de méthanol vert à Dunkerque", True),
+        ("CPUC opens neighborhood decarbonization pilots for gas utilities", True),
+        ("Weifang scales up hydrogen blending in city gas", True),
+        ("GRDF raccorde une nouvelle unité de biométhane", True),
+        ("Stadtwerke planen Stilllegung im Gasverteilnetz", True),
+        ("Le gestionnaire présente son plan de déclassement", True),
         ("Pirates attack tanker off Somalia", False),
-        ("Company reports record assets this quarter", False),   # « ets » dans « assets » ne doit pas passer
-        ("Débat sur l'économie bretonne", False),               # « omi » dans « économie » ne doit pas passer
+        ("Company reports record assets this quarter", False),
+        ("Strong demand lifts luxury sales", False),             # « rng » dans « strong » ne doit pas passer
+        ("Greenhouse gas inventory published", False),           # « gas » seul ne suffit pas
     ],
 )
 def test_prefiltre(titre, attendu):
@@ -143,7 +145,7 @@ def test_extraire_json_avec_bloc_markdown():
 
 # ───────────── Tri ─────────────
 
-IND = {"H2-A": [{"id": "H2-A-1", "description": "d", "sens": "confirme"}], "H2-B": [{"id": "H2-B-1", "description": "d", "sens": "confirme"}]}
+IND = {"H5-A": [{"id": "H5-A-1", "description": "d", "sens": "confirme"}], "H5-B": [{"id": "H5-B-1", "description": "d", "sens": "confirme"}]}
 LOT = [
     {"id": 101, "titre": "a", "extrait": "", "domaine": "x.com", "echiquier_source": "concurrentiel"},
     {"id": 102, "titre": "b", "extrait": "", "domaine": "y.com", "echiquier_source": "institutionnel"},
@@ -154,21 +156,21 @@ LOT = [
 def test_validation_filtre_les_identifiants_inventes():
     brut = [
         {
-            "i": 0, "pertinent": True, "score": 15, "echiquier": "institutionnel", "questions": ["Q2", "Q9"],
+            "i": 0, "pertinent": True, "score": 15, "echiquier": "institutionnel", "questions": ["Q5", "Q9"],
             "liens": [
-                {"hypothese": "H2-A", "indicateur": "H2-A-1", "relation": "soutient", "justification": "fait"},
+                {"hypothese": "H5-A", "indicateur": "H5-A-1", "relation": "soutient", "justification": "fait"},
                 {"hypothese": "H9-Z", "indicateur": None, "relation": "soutient", "justification": "inventé"},
-                {"hypothese": "H2-B", "indicateur": "H2-A-1", "relation": "contredit", "justification": "fait 2"},
-                {"hypothese": "H2-A", "indicateur": None, "relation": "contredit", "justification": "doublon"},
+                {"hypothese": "H5-B", "indicateur": "H5-A-1", "relation": "contredit", "justification": "fait 2"},
+                {"hypothese": "H5-A", "indicateur": None, "relation": "contredit", "justification": "doublon"},
             ],
             "resume": "r",
         },
         {"i": 1, "pertinent": True, "score": 6, "echiquier": "lune", "questions": [], "liens": [], "resume": "r"},
     ]
-    r = valider_resultats(brut, LOT, {"Q1", "Q2", "Q3"}, IND)
+    r = valider_resultats(brut, LOT, {"Q4", "Q5", "Q6"}, IND)
     a, b, c = r
-    assert a["score"] == 10 and a["questions"] == ["Q2"]
-    assert [(l["hypothese_id"], l["indicateur_id"]) for l in a["liens"]] == [("H2-A", "H2-A-1"), ("H2-B", None)]
+    assert a["score"] == 10 and a["questions"] == ["Q5"]
+    assert [(l["hypothese_id"], l["indicateur_id"]) for l in a["liens"]] == [("H5-A", "H5-A-1"), ("H5-B", None)]
     assert a["hors_radar"] is False
     assert b["echiquier"] == "institutionnel"          # échiquier invalide → celui de la source
     assert b["hors_radar"] is True                     # pertinent sans lien = hors radar (D20)
@@ -177,10 +179,10 @@ def test_validation_filtre_les_identifiants_inventes():
 
 def test_lien_sans_justification_ou_non_pertinent_rejete():
     brut = [
-        {"i": 0, "pertinent": True, "score": 5, "liens": [{"hypothese": "H2-A", "relation": "soutient", "justification": ""}]},
-        {"i": 1, "pertinent": False, "score": 9, "liens": [{"hypothese": "H2-A", "relation": "soutient", "justification": "x"}]},
+        {"i": 0, "pertinent": True, "score": 5, "liens": [{"hypothese": "H5-A", "relation": "soutient", "justification": ""}]},
+        {"i": 1, "pertinent": False, "score": 9, "liens": [{"hypothese": "H5-A", "relation": "soutient", "justification": "x"}]},
     ]
-    r = valider_resultats(brut, LOT[:2], {"Q2"}, IND)
+    r = valider_resultats(brut, LOT[:2], {"Q5"}, IND)
     assert r[0]["liens"] == [] and r[1]["liens"] == []
     assert r[1]["score"] <= 3 and r[1]["hors_radar"] is False
 
@@ -191,7 +193,7 @@ def test_prompt_contient_hypotheses_indicateurs_et_regles():
     s = construire_systeme(config.domaine(), hs, ind)
     for h in config.hypotheses():
         assert h["id"] in s
-    assert "H2-A-3 [infirme]" in s
+    assert "H5-A-3 [infirme]" in s
     assert "CONTREDISENT" in s and "N'invente rien" in s
     m = construire_message(LOT[:1])
     assert '"i": 0' in m
@@ -318,3 +320,29 @@ def test_rechercher_ddg_convertit_les_resultats(monkeypatch):
 def test_simplifier_pour_ddg(requete, attendu):
     from veille.collect import simplifier_pour_ddg
     assert simplifier_pour_ddg(requete) == attendu
+
+
+def test_changer_thematique_archive_sans_supprimer():
+    from tests.fake_supabase import FauxSupabase
+    from veille import seed
+    from veille.db import Base
+
+    db = Base(client=FauxSupabase())
+    # Ancienne thématique déjà en base
+    db.t("questions").insert({"id": "Q1", "intitule": "Ancienne question"}).execute()
+    db.t("hypotheses").insert({"id": "H1-A", "question_id": "Q1", "type": "hypothese", "enonce": "Ancienne hypothèse maritime", "statut": "active"}).execute()
+    db.t("indicateurs").insert({"id": "H1-A-1", "hypothese_id": "H1-A", "description": "x", "sens": "confirme", "requete": "x", "actif": True}).execute()
+    db.t("sources").insert({"id": "gcaptain", "nom": "gCaptain", "type": "rss", "url": "https://gcaptain.com/feed/", "echiquier": "concurrentiel", "actif": True}).execute()
+
+    assert seed.main(["--changer-thematique"], db=db) == 0
+
+    h = db.t("hypotheses").select("*").eq("id", "H1-A").execute().data[0]
+    assert h["statut"] == "archivee"
+    versions = db.t("hypotheses_versions").select("*").eq("hypothese_id", "H1-A").execute().data
+    assert versions and "Changement de thématique" in versions[-1]["motif"]
+    assert db.t("indicateurs").select("*").eq("id", "H1-A-1").execute().data[0]["actif"] is False
+    assert db.t("sources").select("*").eq("id", "gcaptain").execute().data[0]["actif"] is False
+    # La nouvelle thématique est importée, en attente de validation
+    nouvelles = db.t("hypotheses").select("*").eq("statut", "proposee").execute().data
+    assert {n["id"] for n in nouvelles} >= {"H4-A", "H5-A", "H6-A"}
+    assert db.t("sources").select("*").eq("id", "carbon_brief").execute().data[0]["actif"] is not False

@@ -1,6 +1,6 @@
 # veille-ftt
 
-Agent de veille stratégique — décarbonation du transport maritime — fondé sur le protocole
+Agent de veille stratégique — décarbonation des réseaux de distribution de gaz (Europe, Amérique du Nord, Asie) — fondé sur le protocole
 **Formuler → Tester → Tracer** (thèse de C. Deschamps, 2025). Décisions de conception : [SPEC.md](SPEC.md).
 
 **État : lots 1 (cadrage, collecte quotidienne) et 2 (brief F-T-T du lundi, cockpit).** Lot 3 (alertes sur indicateurs, retour à 6 semaines) à venir.
@@ -91,3 +91,21 @@ l'ajouter au YAML puis relancer `import-config`. `python -m pytest` vérifie la 
 pip install -r requirements-dev.txt
 python -m pytest -q          # tests hors ligne, sans clé
 ```
+
+## Changer de thématique
+
+La thématique tient entièrement dans `config/` : `domaine.yaml` (questions, échiquiers, pré-filtre, émetteurs
+institutionnels et de la société civile), `hypotheses_initiales.yaml` et `sources.yaml`.
+Pour en changer :
+
+1. Réécrire ces trois fichiers, avec de **nouveaux identifiants** de questions et d'hypothèses (les anciens restent en base).
+2. GitHub → *Actions* → *Maintenance* → *Run workflow* → action **`changer-thematique`** : import de la nouvelle
+   configuration, archivage des hypothèses absentes (motif historisé), désactivation de leurs indicateurs et des
+   sources absentes. Rien n'est supprimé ; l'ancienne thématique reste visible dans le cockpit
+   (« Afficher les hypothèses archivées »).
+3. Valider les nouvelles hypothèses dans le cockpit, ou action **`activer-hypotheses-proposees`**.
+4. Action **`sante-sources`** pour contrôler les nouveaux flux RSS (`verifie: false`).
+
+Historique : décarbonation du transport maritime (Q1-Q3, H1 à H3) du 9 novembre au 8 décembre 2026,
+puis réseaux de distribution de gaz (Q4-Q6, H4 à H6).
+
