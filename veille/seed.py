@@ -91,7 +91,7 @@ def main(argv: list[str], db: Base | None = None) -> int:
     if "--changer-thematique" in argv:
         archivees = changer_thematique(db, d["domaine"])
 
-    db.fin_run(run_id, "ok", {"hypotheses_archivees": archivees} if archivees else {}, [])
+    db.fin_run(run_id, "ok", {}, [])   # `runs` n'a que les colonnes de collecte : le bilan va dans la sortie
     if archivees:
         print(f"Changement de thématique : {archivees} hypothèse(s) archivée(s), anciennes sources désactivées.")
     print(f"Import terminé : {len(nouvelles)} nouvelle(s) hypothèse(s), {len(lignes)} source(s) déclarée(s).")
