@@ -1,4 +1,5 @@
-"""Collecte : flux RSS et recherches Serper (sources fixes + requêtes des indicateurs, en rotation)."""
+"""Collecte : flux RSS, recherches Serper (sources fixes + requêtes des indicateurs, en rotation),
+secours Brave puis DuckDuckGo, et recherches GDELT dans la presse mondiale (65 langues)."""
 
 from __future__ import annotations
 
@@ -13,6 +14,8 @@ from .dedup import domaine_de
 UA = {"User-Agent": "veille-ftt/1.0 (+veille strategique personnelle)"}
 TIMEOUT = 20
 SERPER_URL = "https://google.serper.dev/news"
+BRAVE_URL = "https://api.search.brave.com/res/v1/{mode}/search"
+GDELT_URL = "https://api.gdeltproject.org/api/v2/doc/doc"
 SEUIL_DESACTIVATION = 5  # échecs consécutifs avant désactivation automatique d'une source
 
 
@@ -24,6 +27,12 @@ class ErreurSerper(ErreurSource):
     def __init__(self, statut: int, corps: str):
         self.statut, self.corps = statut, corps
         super().__init__(f"Serper HTTP {statut} : {corps or '(réponse vide)'}")
+
+
+class ErreurBrave(ErreurSource):
+    def __init__(self, statut: int, corps: str):
+        self.statut, self.corps = statut, corps
+        super().__init__(f"Brave HTTP {statut} : {corps or '(réponse vide)'}")
 
 
 def nettoyer(texte: str | None, longueur: int = 600) -> str:
@@ -113,6 +122,100 @@ def rechercher_serper(api_key: str, requete: str, langue: str, source_id: str, o
                 "domaine": domaine_de(lien),
                 "langue": langue,
                 "publie_le": None,  # Serper donne des dates relatives (« 2 days ago ») : non fiables
+            }
+        )
+    return items
+
+
+def rechercher_brave(api_key: str, requete: str, langue: str, source_id: str, origine: str) -> list[dict]:
+    """Secours payant léger (index indépendant, environ 1 000 requêtes offertes par mois).
+    Une requête limitée à un site (site:) passe par la recherche web, le reste par l'onglet Actualités."""
+    mode = "web" if "site:" in requete else "news"
+    params = {"q": requete, "count": 10, "freshness": "pw", "search_lang": langue if langue in ("fr", "de", "en") else "en"}
+    try:
+        rep = requests.get(
+            BRAVE_URL.format(mode=mode), params=params,
+            headers={"X-Subscription-Token": api_key, "Accept": "application/json"}, timeout=TIMEOUT,
+        )
+    except requests.RequestException as ex:
+        raise ErreurSource(f"Brave : {ex}") from ex
+    if rep.status_code != 200:
+        raise ErreurBrave(rep.status_code, rep.text.strip()[:200])
+    donnees = rep.json()
+    resultats = (donnees.get("web") or {}).get("results", []) if mode == "web" else donnees.get("results", [])
+
+    items = []
+    for n in resultats:
+        lien, titre = n.get("url"), nettoyer(n.get("title"), 300)
+        if not lien or not titre:
+            continue
+        publie = None
+        try:
+            publie = datetime.fromisoformat(str(n.get("page_age")).replace("Z", "+00:00")).astimezone(timezone.utc).isoformat()
+        except (TypeError, ValueError):
+            pass
+        items.append(
+            {
+                "url": lien,
+                "titre": titre,
+                "extrait": nettoyer(n.get("description")),
+                "source_id": source_id,
+                "origine": origine,
+                "domaine": domaine_de(lien),
+                "langue": langue,
+                "publie_le": publie,
+            }
+        )
+    return items
+
+
+# Langues GDELT → codes courts. Le pré-filtre ne connaît que l'anglais, le français et l'allemand :
+# un titre dans une autre langue passe directement au tri (voir LANGUES_PREFILTRE dans run_daily).
+LANGUES_GDELT = {
+    "english": "en", "french": "fr", "german": "de", "spanish": "es", "italian": "it", "dutch": "nl",
+    "polish": "pl", "japanese": "ja", "chinese": "zh", "korean": "ko", "portuguese": "pt",
+}
+
+
+def rechercher_gdelt(requete: str, source_id: str, max_articles: int, periode: str = "1d") -> list[dict]:
+    """Presse mondiale via l'API DOC 2.0 de GDELT (gratuite, sans clé). Une requête en anglais trouve aussi
+    les articles en japonais, chinois, coréen, allemand… (traduction automatique côté GDELT).
+    GDELT ne renvoie que le titre, dans sa langue d'origine : pas d'extrait."""
+    params = {"query": requete, "mode": "ArtList", "format": "json", "maxrecords": max_articles,
+              "timespan": periode, "sort": "DateDesc"}
+    try:
+        rep = requests.get(GDELT_URL, params=params, headers=UA, timeout=TIMEOUT)
+    except requests.RequestException as ex:
+        raise ErreurSource(f"GDELT : {ex}") from ex
+    if rep.status_code != 200:
+        raise ErreurSource(f"GDELT HTTP {rep.status_code} : {rep.text.strip()[:200]}")
+    try:
+        donnees = rep.json()
+    except ValueError:
+        # GDELT répond en texte brut quand la requête est refusée (mot trop court, parenthèses…)
+        raise ErreurSource(f"GDELT refuse la requête : {rep.text.strip()[:200]}") from None
+
+    items = []
+    for a in donnees.get("articles") or []:
+        lien, titre = a.get("url"), nettoyer(a.get("title"), 300)
+        if not lien or not titre:
+            continue
+        publie = None
+        try:
+            publie = datetime.strptime(str(a.get("seendate")), "%Y%m%dT%H%M%SZ").replace(tzinfo=timezone.utc).isoformat()
+        except ValueError:
+            pass
+        langue = str(a.get("language") or "").lower()
+        items.append(
+            {
+                "url": lien,
+                "titre": titre,
+                "extrait": "",
+                "source_id": source_id,
+                "origine": "gdelt",
+                "domaine": domaine_de(lien),
+                "langue": LANGUES_GDELT.get(langue, langue[:12] or None),
+                "publie_le": publie,
             }
         )
     return items

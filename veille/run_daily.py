@@ -12,7 +12,10 @@ import time
 from datetime import date, datetime, timezone
 
 from . import config
-from .collect import ErreurSerper, ErreurSource, collecter_rss, fenetre, rechercher_ddg, rechercher_serper, requetes_du_jour
+from .collect import (
+    ErreurBrave, ErreurSerper, ErreurSource, collecter_rss, fenetre, rechercher_brave, rechercher_ddg, rechercher_gdelt,
+    rechercher_serper, requetes_du_jour,
+)
 from .db import Base
 from .dedup import normaliser_url, rapprocher
 from .llm import Budget, BudgetEpuise, ClientLLM, extraire_json
@@ -41,18 +44,43 @@ def collecter(db: Base, p: config.Parametres, stats: dict, erreurs: list[str], i
 
     plan = requetes_du_jour([s for s in sources if s["type"] == "serper"], indicateurs, date.today(), p.max_requetes_serper)
     items += rechercher(plan, p, stats, erreurs)
+    items += collecter_gdelt(db, [s for s in sources if s["type"] == "gdelt"], p, stats, erreurs)
     stats["nb_collectes"] = len(items)
     return items
 
 
 REFUS_SERPER = (400, 401, 402, 403, 429)  # crédits épuisés, clé invalide, quota : inutile d'insister
+REFUS_BRAVE = (401, 402, 403, 422, 429)
+LANGUES_PREFILTRE = ("en", "fr", "de")
+
+
+def collecter_gdelt(db: Base, sources: list[dict], p: config.Parametres, stats: dict, erreurs: list[str]) -> list[dict]:
+    """Une requête par source GDELT, chaque jour (gratuit). Pause entre requêtes : GDELT limite les rafales."""
+    items: list[dict] = []
+    for n, s in enumerate(sorted(sources, key=lambda s: s["id"])):
+        if n:
+            time.sleep(p.pause_gdelt)
+        try:
+            trouves = rechercher_gdelt(s["requete"], s["id"], p.max_articles_gdelt)
+            db.sante_source(s, True)
+        except ErreurSource as ex:
+            db.sante_source(s, False, str(ex))
+            erreurs.append(f"GDELT {s['id']} : {ex}")
+            continue
+        items += trouves
+        langues = sorted({t["langue"] or "?" for t in trouves})
+        log(f"  GDELT {s['id']} : {len(trouves)} article(s) ({', '.join(langues) or '—'})")
+    stats["_nb_requetes_gdelt"] = len(sources)
+    if sources:
+        log(f"GDELT : {len(items)} article(s) sur {len(sources)} requête(s)")
+    return items
 
 
 def rechercher(plan: list[dict], p: config.Parametres, stats: dict, erreurs: list[str]) -> list[dict]:
-    """Serper en principal, DuckDuckGo en secours (D16 + option 3 du 09/11/2026).
+    """Serper en principal, Brave puis DuckDuckGo en secours (D16, option 3 du 09/11/2026, D33).
 
-    - Une requête Serper qui échoue est retentée sur DuckDuckGo.
-    - Un refus de compte Serper (crédits, clé, quota) fait basculer tout le reste du passage sur DuckDuckGo.
+    - Une requête Serper qui échoue est retentée sur Brave (si BRAVE_API_KEY), sinon sur DuckDuckGo.
+    - Un refus de compte (crédits, clé, quota) écarte le moteur pour le reste du passage.
     - DuckDuckGo est interrompu après 3 échecs consécutifs (limitation de débit probable).
     """
     items: list[dict] = []
@@ -60,6 +88,7 @@ def rechercher(plan: list[dict], p: config.Parametres, stats: dict, erreurs: lis
     if not serper_actif:
         erreurs.append("SERPER_API_KEY absente : recherches sur DuckDuckGo uniquement")
     nb_ddg, echecs_ddg, ddg_actif = 0, 0, True
+    brave_actif, nb_brave = bool(p.brave_api_key), 0
 
     for n, r in enumerate(plan):
         if serper_actif:
@@ -70,12 +99,30 @@ def rechercher(plan: list[dict], p: config.Parametres, stats: dict, erreurs: lis
             except ErreurSerper as ex:
                 if ex.statut in REFUS_SERPER:
                     serper_actif = False
-                    erreurs.append(f"Serper refuse le service ({ex}) : bascule sur DuckDuckGo pour la suite du passage")
-                    log(f"Serper refuse (HTTP {ex.statut}) → bascule DuckDuckGo")
+                    secours = "Brave" if brave_actif else "DuckDuckGo"
+                    erreurs.append(f"Serper refuse le service ({ex}) : bascule sur {secours} pour la suite du passage")
+                    log(f"Serper refuse (HTTP {ex.statut}) → bascule {secours}")
                 else:
-                    erreurs.append(f"Serper « {r['requete'][:40]} » : {ex} → secours DuckDuckGo")
+                    erreurs.append(f"Serper « {r['requete'][:40]} » : {ex} → secours")
             except ErreurSource as ex:
-                erreurs.append(f"Serper « {r['requete'][:40]} » : {ex} → secours DuckDuckGo")
+                erreurs.append(f"Serper « {r['requete'][:40]} » : {ex} → secours")
+
+        if brave_actif:
+            if nb_brave:
+                time.sleep(1.1)  # offre gratuite : 1 requête par seconde
+            try:
+                items += rechercher_brave(p.brave_api_key, r["requete"], r["langue"], r["source_id"], r["origine"])
+                nb_brave += 1
+                continue
+            except ErreurBrave as ex:
+                if ex.statut in REFUS_BRAVE:
+                    brave_actif = False
+                    erreurs.append(f"Brave refuse le service ({ex}) : bascule sur DuckDuckGo pour la suite du passage")
+                    log(f"Brave refuse (HTTP {ex.statut}) → bascule DuckDuckGo")
+                else:
+                    erreurs.append(f"Brave « {r['requete'][:40]} » : {ex} → secours DuckDuckGo")
+            except ErreurSource as ex:
+                erreurs.append(f"Brave « {r['requete'][:40]} » : {ex} → secours DuckDuckGo")
 
         if not ddg_actif:
             continue
@@ -96,8 +143,9 @@ def rechercher(plan: list[dict], p: config.Parametres, stats: dict, erreurs: lis
                 ddg_actif = False
                 erreurs.append(f"DuckDuckGo interrompu après 3 échecs consécutifs ({len(plan) - n - 1} requête(s) non tentée(s))")
 
-    log(f"Recherches : {len(plan)} prévue(s) · Serper {stats['nb_requetes_serper']} · DuckDuckGo {nb_ddg}")
+    log(f"Recherches : {len(plan)} prévue(s) · Serper {stats['nb_requetes_serper']} · Brave {nb_brave} · DuckDuckGo {nb_ddg}")
     stats["_nb_requetes_ddg"] = nb_ddg
+    stats["_nb_requetes_brave"] = nb_brave
     return items
 
 
@@ -138,7 +186,10 @@ def trier(db: Base, p: config.Parametres, hypotheses: list[dict], indicateurs: l
     # Pré-filtre sans IA
     candidats = []
     for s in a_trier:
-        if config.passe_prefiltre(s["titre"], s.get("extrait")):
+        # Le pré-filtre ne connaît que l'anglais, le français et l'allemand : un titre GDELT dans une autre langue
+        # (japonais, chinois, coréen…) a déjà été choisi par une requête du domaine et passe au tri.
+        autre_langue = s.get("origine") == "gdelt" and (s.get("langue") or "en") not in LANGUES_PREFILTRE
+        if autre_langue or config.passe_prefiltre(s["titre"], s.get("extrait")):
             s["echiquier_source"] = echiquier_source.get(s["source_id"])
             candidats.append(s)
         else:
@@ -187,7 +238,7 @@ def resume_actions(stats: dict, erreurs: list[str]) -> None:
         f"- Articles collectés : {stats['nb_collectes']}",
         f"- Nouveaux signaux : {stats['nb_nouveaux']}",
         f"- Signaux triés : {stats['nb_tries']}",
-        f"- Appels LLM : {stats['nb_appels_llm']} · Requêtes Serper : {stats['nb_requetes_serper']} · DuckDuckGo : {stats.get('_nb_requetes_ddg', 0)}",
+        f"- Appels LLM : {stats['nb_appels_llm']} · Requêtes Serper : {stats['nb_requetes_serper']} · Brave : {stats.get('_nb_requetes_brave', 0)} · DuckDuckGo : {stats.get('_nb_requetes_ddg', 0)} · GDELT : {stats.get('_nb_requetes_gdelt', 0)}",
     ]
     if erreurs:
         lignes += ["", "### Incidents", *[f"- {e}" for e in erreurs]]

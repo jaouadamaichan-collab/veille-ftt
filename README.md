@@ -9,7 +9,7 @@ Agent de veille stratégique — décarbonation des réseaux de distribution de 
 
 Chaque matin (GitHub Actions, 6h41 heure de Paris en hiver) :
 
-1. **Collecte** : flux RSS + recherches Serper (sources institutionnelles et requêtes des indicateurs, en rotation sur 3 jours). Si Serper refuse (crédits épuisés, clé invalide), le passage bascule automatiquement sur DuckDuckGo.
+1. **Collecte** : flux RSS + recherches Serper (sources institutionnelles et requêtes des indicateurs, en rotation sur 3 jours). Si Serper refuse (crédits épuisés, clé invalide), le passage bascule sur Brave (si `BRAVE_API_KEY` est renseignée), puis sur DuckDuckGo. En plus, chaque jour, les requêtes **GDELT** interrogent gratuitement la presse mondiale en 65 langues (japonais, chinois, coréen, allemand…) ; un titre dans une langue que le pré-filtre ne connaît pas passe directement au tri.
 2. **Dédoublonnage** : même URL ou même article → ignoré ; même dépêche reprise ailleurs → marquée *reprise* (ne compte pas comme source indépendante) ; même fait rédigé autrement → même *événement*.
 3. **Pré-filtre** sans IA par mots-clés du domaine.
 4. **Tri Haiku** : pertinence, score, échiquier, questions clés, et *propositions* de rattachement aux hypothèses (soutient / contredit), avec la justification factuelle. Les identifiants inventés par le modèle sont filtrés en code.
@@ -54,6 +54,7 @@ Si un secret manque, l'application affiche lesquels elle ne trouve pas.
    |---|---|
    | `ANTHROPIC_API_KEY` | clé API Claude |
    | `SERPER_API_KEY` | clé serper.dev |
+   | `BRAVE_API_KEY` | facultatif : clé Brave Search API (secours, environ 1 000 requêtes offertes par mois) |
    | `SUPABASE_URL` | `https://<projet>.supabase.co` |
    | `SUPABASE_SERVICE_KEY` | clé service_role |
    | `GMAIL_EXPEDITEUR` | adresse Gmail d'envoi (brief du lundi) |
@@ -77,6 +78,8 @@ Si un secret manque, l'application affiche lesquels elle ne trouve pas.
 | `MODELE_TRI` | `claude-haiku-4-5-20251001` | Modèle de tri quotidien |
 | `JOURS_FENETRE` | 7 | Fenêtre de collecte et de rapprochement |
 | `PAUSE_DDG` | 2 | Pause (s) entre deux recherches DuckDuckGo |
+| `MAX_ARTICLES_GDELT` | 25 | Articles au plus par requête GDELT |
+| `PAUSE_GDELT` | 5 | Pause (s) entre deux requêtes GDELT |
 
 ## Modifier le cadrage
 
