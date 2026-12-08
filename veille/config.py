@@ -16,6 +16,7 @@ DOSSIER_CONFIG = RACINE / "config"
 
 ECHIQUIERS = ("concurrentiel", "institutionnel", "societe_civile")
 FIABILITES = ("fiable", "a_confirmer", "douteuse")
+TYPES_SOURCES = ("rss", "serper", "gdelt")
 VRAISEMBLANCE = ("probable", "plausible", "peu probable")
 
 
@@ -45,6 +46,7 @@ def sources() -> list[dict]:
 class Parametres:
     anthropic_api_key: str
     serper_api_key: str
+    brave_api_key: str
     supabase_url: str
     supabase_key: str
     modele_tri: str
@@ -54,6 +56,8 @@ class Parametres:
     taille_lot_tri: int
     jours_fenetre: int
     pause_ddg: float
+    max_articles_gdelt: int
+    pause_gdelt: float
 
 
 def parametres() -> Parametres:
@@ -61,6 +65,7 @@ def parametres() -> Parametres:
     return Parametres(
         anthropic_api_key=e("ANTHROPIC_API_KEY", ""),
         serper_api_key=e("SERPER_API_KEY", ""),
+        brave_api_key=e("BRAVE_API_KEY", ""),
         supabase_url=e("SUPABASE_URL", ""),
         supabase_key=e("SUPABASE_SERVICE_KEY", ""),
         modele_tri=e("MODELE_TRI", "claude-haiku-4-5-20251001"),
@@ -70,6 +75,8 @@ def parametres() -> Parametres:
         taille_lot_tri=int(e("TAILLE_LOT_TRI", "10")),
         jours_fenetre=int(e("JOURS_FENETRE", "7")),
         pause_ddg=float(e("PAUSE_DDG", "2")),
+        max_articles_gdelt=int(e("MAX_ARTICLES_GDELT", "25")),
+        pause_gdelt=float(e("PAUSE_GDELT", "5")),
     )
 
 
@@ -147,8 +154,18 @@ def valider() -> list[str]:
             erreurs.append(f"{s['id']} : échiquier invalide {s['echiquier']}")
         if s["fiabilite"] not in FIABILITES:
             erreurs.append(f"{s['id']} : fiabilité invalide {s['fiabilite']}")
+        if s["type"] not in TYPES_SOURCES:
+            erreurs.append(f"{s['id']} : type invalide {s['type']} (attendu : {', '.join(TYPES_SOURCES)})")
         if s["type"] == "rss" and not s.get("url"):
             erreurs.append(f"{s['id']} : flux RSS sans url")
+        if s["type"] == "gdelt":
+            r = s.get("requete") or ""
+            if not r:
+                erreurs.append(f"{s['id']} : requête GDELT manquante")
+            elif "site:" in r:
+                erreurs.append(f"{s['id']} : GDELT n'accepte pas site: (utiliser domain:)")
+            elif re.search(r"\bOR\b", re.sub(r"\([^)]*\)", "", r)):
+                erreurs.append(f"{s['id']} : GDELT exige que les OR soient entre parenthèses")
     if "serper_indicateurs" not in ids_s:
         erreurs.append("sources.yaml : la source 'serper_indicateurs' est requise")
 

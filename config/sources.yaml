@@ -5,6 +5,8 @@
 # - verifie: false tant que `python -m veille.check_sources` n'a pas confirmé que le flux répond.
 #   Les flux en échec sont désactivés automatiquement après 5 échecs consécutifs (voir collect.py).
 #
+# - type: gdelt : requête dans la presse mondiale (API DOC de GDELT) ; nécessite la migration
+#   sql/migration_2026-12-08_gdelt.sql.
 # Thématique : décarbonation des réseaux de distribution de gaz (8 décembre 2026).
 # Les sources maritimes ne figurent plus ici : `python -m veille.seed --changer-thematique` les désactive
 # (elles restent en base, avec leur historique).
@@ -131,6 +133,59 @@ sources:
     langue: de
     fiabilite: a_confirmer
     verifie: true
+
+  # ─────────────── Presse mondiale via GDELT (gratuit, 65 langues) ───────────────
+  # Requêtes en anglais : GDELT les applique aussi aux articles japonais, chinois, coréens, allemands…
+  # (traduction automatique). Syntaxe GDELT : OR uniquement entre parenthèses, groupes juxtaposés = ET,
+  # pas de site: (utiliser domain:). Une requête par source et par jour, 25 articles au plus.
+  - id: gdelt_hydrogene_reseaux
+    nom: GDELT — hydrogène dans les réseaux de gaz
+    type: gdelt
+    requete: ("hydrogen blending" OR "hydrogen-blended" OR "blended hydrogen") ("city gas" OR "gas network" OR "gas grid" OR "gas pipeline")
+    echiquier: concurrentiel
+    langue: en
+    fiabilite: a_confirmer
+    verifie: false
+  - id: gdelt_e_methane
+    nom: GDELT — e-méthane et méthanation
+    type: gdelt
+    requete: ("e-methane" OR "synthetic methane" OR "methanation")
+    echiquier: concurrentiel
+    langue: en
+    fiabilite: a_confirmer
+    verifie: false
+  - id: gdelt_biomethane
+    nom: GDELT — biométhane et gaz renouvelable
+    type: gdelt
+    requete: ("biomethane" OR "renewable natural gas" OR "biogas upgrading") ("gas grid" OR "gas network" OR "injection" OR "city gas")
+    echiquier: concurrentiel
+    langue: en
+    fiabilite: a_confirmer
+    verifie: false
+  - id: gdelt_declassement
+    nom: GDELT — déclassement des réseaux de gaz
+    type: gdelt
+    requete: ("gas network" OR "gas grid" OR "gas distribution") ("decommissioning" OR "phase-out" OR "shutdown" OR "stranded")
+    echiquier: concurrentiel
+    langue: en
+    fiabilite: a_confirmer
+    verifie: false
+  - id: gdelt_gaz_de_ville
+    nom: GDELT — gaz de ville en Asie
+    type: gdelt
+    requete: ("city gas" OR "town gas") ("hydrogen" OR "biomethane" OR "decarbonization" OR "carbon neutral")
+    echiquier: concurrentiel
+    langue: en
+    fiabilite: a_confirmer
+    verifie: false
+  - id: gdelt_utilities_na
+    nom: GDELT — utilities gazières nord-américaines
+    type: gdelt
+    requete: ("gas utility" OR "gas utilities") ("electrification" OR "future of gas" OR "renewable natural gas" OR "gas ban")
+    echiquier: concurrentiel
+    langue: en
+    fiabilite: a_confirmer
+    verifie: false
 
   # ─────────────── Institutionnel ───────────────
   - id: serper_commission

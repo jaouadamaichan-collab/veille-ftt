@@ -8,7 +8,7 @@
 create table if not exists sources (
     id                  text primary key,
     nom                 text not null,
-    type                text not null check (type in ('rss', 'serper')),
+    type                text not null check (type in ('rss', 'serper', 'gdelt')),
     url                 text,
     requete             text,
     echiquier           text not null check (echiquier in ('concurrentiel', 'institutionnel', 'societe_civile')),
@@ -80,7 +80,7 @@ create table if not exists signaux (
     titre               text not null,
     extrait             text,
     source_id           text references sources(id),
-    origine             text,                            -- 'rss' | 'serper' | 'indicateur:<id>' (requête ciblée)
+    origine             text,                            -- 'rss' | 'serper' | 'gdelt' | 'indicateur:<id>' (requête ciblée)
     domaine             text,
     langue              text,
     publie_le           timestamptz,

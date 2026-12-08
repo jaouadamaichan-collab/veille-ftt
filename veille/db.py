@@ -122,7 +122,7 @@ class Base:
     def signaux_a_trier(self, limite: int) -> list[dict]:
         return (
             self.t("signaux")
-            .select("id, titre, extrait, domaine, publie_le, collecte_le, source_id")
+            .select("id, titre, extrait, domaine, langue, origine, publie_le, collecte_le, source_id")
             .eq("trie", False)
             .order("id")
             .limit(limite)

@@ -110,4 +110,4 @@ Voir `sql/schema.sql`.
 | D30 | Nouvelle thématique : décarbonation des réseaux de distribution de gaz (Europe, Amérique du Nord, Asie). Questions Q4 (molécules), Q5 (cadre public), Q6 (acteurs et opportunités) ; hypothèses H4 à H6, importées « proposées ». |
 | D31 | L'ancienne thématique est **archivée, pas supprimée** : hypothèses H1 à H3 au statut « archivée » avec motif historisé, indicateurs et sources maritimes désactivés, signaux et briefs conservés. |
 | D32 | Le cadrage propre à une thématique (échiquiers, émetteurs institutionnels et de la société civile) vit dans `config/domaine.yaml` ; le code n'en contient plus. |
-
+| D33 | Collecte élargie : GDELT (presse mondiale, 65 langues, gratuit) en type de source `gdelt`, une requête par source et par jour ; Brave Search en secours entre Serper et DuckDuckGo. Perplexity et la recherche web intégrée aux modèles sont écartées : elles renvoient des réponses rédigées dont le modèle choisit les sources, contraire à la traçabilité. |
